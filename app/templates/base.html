@@ -11,54 +11,132 @@
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
+  {% set ep = request.endpoint %}
+  {% set resources_active = ep in ['main.after_scam', 'main.android_guide', 'main.learning'] %}
+  {% set tools_active = ep in ['analyzer.message_analyser', 'analyzer.url_analyser', 'main.digital_arrest'] %}
+
   <header class="site-header">
     <div class="container site-header__inner">
       <a class="brand" href="{{ url_for('main.home') }}">
-        <img src="{{ url_for('static', filename='images/shield.svg') }}" alt="" width="28" height="28">
+        <span class="brand__mark" aria-hidden="true">
+          <img src="{{ url_for('static', filename='images/shield.svg') }}" alt="" width="20" height="20">
+        </span>
         <span class="brand__text">
-          <span class="brand__name">{{ app_name }}</span>
+          <span class="brand__name">CyberShield <span class="brand__name-muted">Awareness</span></span>
           <span class="brand__sub">Public Scam &amp; Privacy Guide</span>
         </span>
       </a>
 
-      <button
-        type="button"
-        class="nav-toggle"
-        id="nav-toggle"
-        aria-expanded="false"
-        aria-controls="primary-navigation"
-        aria-label="Toggle navigation menu"
-      >
-        <span class="nav-toggle__icon" aria-hidden="true"></span>
-        <span class="nav-toggle__label">Menu</span>
-      </button>
-
       <nav class="site-nav" id="primary-navigation" aria-label="Primary navigation">
         <ul class="site-nav__list">
-          {% set ep = request.endpoint %}
           <li>
-            <a href="{{ url_for('main.home') }}" {% if ep == 'main.home' %}aria-current="page"{% endif %}>Home</a>
+            <a class="site-nav__link" href="{{ url_for('main.home') }}" {% if ep == 'main.home' %}aria-current="page"{% endif %}>Home</a>
           </li>
           <li>
-            <a href="{{ url_for('analyzer.message_analyser') }}" {% if ep == 'analyzer.message_analyser' %}aria-current="page"{% endif %}>Message Analyser</a>
+            <a class="site-nav__link" href="{{ url_for('analyzer.message_analyser') }}" {% if ep == 'analyzer.message_analyser' %}aria-current="page"{% endif %}>Message Analyser</a>
           </li>
           <li>
-            <a href="{{ url_for('analyzer.url_analyser') }}" {% if ep == 'analyzer.url_analyser' %}aria-current="page"{% endif %}>URL Analyser</a>
+            <a class="site-nav__link" href="{{ url_for('analyzer.url_analyser') }}" {% if ep == 'analyzer.url_analyser' %}aria-current="page"{% endif %}>URL Analyser</a>
           </li>
           <li>
-            <a href="{{ url_for('main.digital_arrest') }}" {% if ep == 'main.digital_arrest' %}aria-current="page"{% endif %}>Digital Arrest</a>
+            <a class="site-nav__link" href="{{ url_for('main.digital_arrest') }}" {% if ep == 'main.digital_arrest' %}aria-current="page"{% endif %}>Digital Arrest</a>
           </li>
-          <li>
-            <a href="{{ url_for('main.after_scam') }}" {% if ep == 'main.after_scam' %}aria-current="page"{% endif %}>After-Scam Help</a>
-          </li>
-          <li>
-            <a href="{{ url_for('main.android_guide') }}" {% if ep == 'main.android_guide' %}aria-current="page"{% endif %}>Android Permissions</a>
-          </li>
-          <li>
-            <a href="{{ url_for('main.learning') }}" {% if ep == 'main.learning' %}aria-current="page"{% endif %}>Lessons &amp; Reporting</a>
+
+          <li class="nav-dropdown" data-dropdown="resources">
+            <button
+              type="button"
+              class="site-nav__link nav-dropdown__trigger{% if resources_active %} is-active{% endif %}"
+              id="resources-toggle"
+              aria-expanded="false"
+              aria-controls="resources-menu"
+              aria-haspopup="true"
+            >
+              <span>Resources</span>
+              <svg class="nav-chevron" viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+                <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+
+            <div class="nav-popover nav-popover--resources" id="resources-menu" hidden>
+              <div class="nav-popover__label">Support &amp; Learning</div>
+              <a class="nav-popover__item{% if ep == 'main.after_scam' %} is-current{% endif %}" href="{{ url_for('main.after_scam') }}" {% if ep == 'main.after_scam' %}aria-current="page"{% endif %}>
+                <span class="nav-popover__title">After-Scam Help</span>
+                <span class="nav-popover__desc">Step-by-step 1930 helpline reporting and evidence guide</span>
+              </a>
+              <a class="nav-popover__item{% if ep == 'main.android_guide' %} is-current{% endif %}" href="{{ url_for('main.android_guide') }}" {% if ep == 'main.android_guide' %}aria-current="page"{% endif %}>
+                <span class="nav-popover__title">Android Permissions</span>
+                <span class="nav-popover__desc">Understand Accessibility, Overlay &amp; Notification risk</span>
+              </a>
+              <a class="nav-popover__item{% if ep == 'main.learning' %} is-current{% endif %}" href="{{ url_for('main.learning') }}" {% if ep == 'main.learning' %}aria-current="page"{% endif %}>
+                <span class="nav-popover__title">Lessons &amp; Reporting</span>
+                <span class="nav-popover__desc">Interactive scenarios, awareness quiz &amp; India portals</span>
+              </a>
+            </div>
           </li>
         </ul>
+
+        <div class="mobile-nav-cta">
+          <a class="mobile-nav-cta__link" href="{{ url_for('main.home') }}#core-modules">
+            <strong>Explore Tools</strong>
+            <span>Compare Message Analyser, URL Analyser &amp; Digital Arrest</span>
+          </a>
+        </div>
       </nav>
+
+      <div class="site-header__controls">
+        <div class="nav-dropdown nav-dropdown--cta" data-dropdown="explore">
+          <button
+            type="button"
+            class="btn btn--primary header-cta{% if tools_active %} is-tools-active{% endif %}"
+            id="explore-tools-toggle"
+            aria-expanded="false"
+            aria-controls="explore-tools-menu"
+            aria-haspopup="true"
+          >
+            <span>Explore Tools</span>
+            <svg class="nav-chevron" viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+              <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <div class="nav-popover nav-popover--tools" id="explore-tools-menu" hidden>
+            <div class="nav-popover__label">Three Core CyberShield Tools</div>
+            <a class="nav-popover__item nav-popover__item--equal{% if ep == 'analyzer.message_analyser' %} is-current{% endif %}" href="{{ url_for('analyzer.message_analyser') }}">
+              <span class="nav-tool-dot nav-tool-dot--blue" aria-hidden="true"></span>
+              <span class="nav-popover__copy">
+                <span class="nav-popover__title">Message Analyser</span>
+                <span class="nav-popover__desc">Inspect SMS, WhatsApp &amp; email text in memory</span>
+              </span>
+            </a>
+            <a class="nav-popover__item nav-popover__item--equal{% if ep == 'analyzer.url_analyser' %} is-current{% endif %}" href="{{ url_for('analyzer.url_analyser') }}">
+              <span class="nav-tool-dot nav-tool-dot--violet" aria-hidden="true"></span>
+              <span class="nav-popover__copy">
+                <span class="nav-popover__title">URL Analyser</span>
+                <span class="nav-popover__desc">Dissect deceptive links purely as text</span>
+              </span>
+            </a>
+            <a class="nav-popover__item nav-popover__item--equal{% if ep == 'main.digital_arrest' %} is-current{% endif %}" href="{{ url_for('main.digital_arrest') }}">
+              <span class="nav-tool-dot nav-tool-dot--amber" aria-hidden="true"></span>
+              <span class="nav-popover__copy">
+                <span class="nav-popover__title">Digital Arrest</span>
+                <span class="nav-popover__desc">Verify impersonation threats with a call checklist</span>
+              </span>
+            </a>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="nav-toggle"
+          id="nav-toggle"
+          aria-expanded="false"
+          aria-controls="primary-navigation"
+          aria-label="Toggle navigation menu"
+        >
+          <span class="nav-toggle__icon" aria-hidden="true"></span>
+          <span class="nav-toggle__label">Menu</span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -66,44 +144,68 @@
     {% block content %}{% endblock %}
   </main>
 
-  <footer class="site-footer">
-    <div class="container site-footer__inner">
+  <footer class="site-footer site-footer--dark">
+    <div class="container site-footer__inner site-footer__inner--4">
       <div class="site-footer__col site-footer__col--primary">
-        <span class="site-footer__eyebrow">Academic Community Project</span>
-        <h2 class="site-footer__heading">{{ project_title }}</h2>
+        <div class="site-footer__brand">
+          <img src="{{ url_for('static', filename='images/shield.svg') }}" alt="" width="24" height="24">
+          <span class="site-footer__brand-name">{{ app_name }}</span>
+        </div>
         <p class="site-footer__text">
-          Designed to explain phishing signs, digital-arrest coercion,
-          suspicious URL structures, and sensitive Android permissions in plain language.
+          {{ project_title }}. Built to help everyday citizens verify suspicious messages, inspect deceptive URLs as text, recognise digital-arrest coercion, and act safely.
         </p>
         <p class="site-footer__advisory">
-          <strong>Advisory notice:</strong> Results are educational indicators, not calibrated probabilities
-          and never proof that a message, link, caller, or application is safe.
+          <strong>Advisory notice:</strong> Results are educational indicators, not calibrated probabilities and never proof that a message, link, caller, or application is safe.
         </p>
       </div>
+
       <div class="site-footer__col">
-        <h2 class="site-footer__heading">Privacy Commitments</h2>
-        <ul class="site-footer__list site-footer__list--checks">
-          <li>Submitted messages are processed transiently in memory only.</li>
-          <li>URLs are inspected as text and are never opened or fetched.</li>
-          <li>No user accounts, phone numbers, or personal details are collected.</li>
+        <h2 class="site-footer__heading">Core Platform</h2>
+        <ul class="site-footer__links">
+          <li><a href="{{ url_for('main.home') }}">Home</a></li>
+          <li><a href="{{ url_for('analyzer.message_analyser') }}">Message Analyser</a></li>
+          <li><a href="{{ url_for('analyzer.url_analyser') }}">URL Analyser</a></li>
+          <li><a href="{{ url_for('main.digital_arrest') }}">Digital Arrest</a></li>
         </ul>
       </div>
+
+      <div class="site-footer__col">
+        <h2 class="site-footer__heading">Support &amp; Privacy</h2>
+        <ul class="site-footer__links">
+          <li><a href="{{ url_for('main.after_scam') }}">After-Scam Help</a></li>
+          <li><a href="{{ url_for('main.android_guide') }}">Android Permissions</a></li>
+          <li><a href="{{ url_for('main.learning') }}">Lessons &amp; Reporting</a></li>
+          <li><a href="{{ url_for('main.home') }}#privacy-scope">Privacy Commitments</a></li>
+        </ul>
+      </div>
+
       <div class="site-footer__col site-footer__col--helplines">
-        <h2 class="site-footer__heading">Official India Helplines</h2>
+        <h2 class="site-footer__heading">Official Reporting</h2>
         <ul class="site-footer__helplines">
           <li>
             <span class="helpline-chip">1930</span>
-            <span>24/7 Financial Cyber Fraud Helpline</span>
+            <span>24/7 National Cyber Crime Helpline</span>
           </li>
           <li>
             <span class="helpline-chip mono-text">cybercrime.gov.in</span>
-            <span>National Cybercrime Reporting Portal</span>
+            <span>National Cyber Crime Reporting Portal</span>
           </li>
           <li>
             <span class="helpline-chip mono-text">cert-in.org.in</span>
-            <span>CERT-In Scam Advisories</span>
+            <span>CERT-In Security Advisories</span>
           </li>
         </ul>
+      </div>
+    </div>
+
+    <div class="container site-footer__bottom">
+      <p class="site-footer__copy">
+        Academic Community Project — Department of Computer Science &amp; Engineering, RNS Institute of Technology, Bengaluru.
+      </p>
+      <div class="site-footer__quicklinks">
+        <a href="{{ url_for('main.home') }}#core-modules">Core Modules</a>
+        <a href="{{ url_for('main.home') }}#how-it-works">How It Works</a>
+        <a href="{{ url_for('main.home') }}#live-walkthrough">Live Walkthrough</a>
       </div>
     </div>
   </footer>

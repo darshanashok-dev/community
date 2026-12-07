@@ -26,7 +26,7 @@
 ## 3. Accessibility Review (Targeting WCAG 2.2 AA)
 
 - Semantic HTML5 landmarks (`<header>`, `<nav>`, `<main id="main-content">`, `<footer>`), skip-to-content link, and single `<h1>` per page.
-- Visible `:focus-visible` outlines (`3px solid #0f5278` via `--color-brand-primary`), keyboard-accessible Escape-closable mobile menu, and high-contrast color pairings (`>= 4.5:1`).
+- Visible `:focus-visible` outlines (`3px solid #1d4ed8` via `--color-brand-primary`), keyboard-accessible Escape-closable mobile menu, and high-contrast color pairings (`>= 4.5:1`).
 - **Fixes applied in Phase 6:**
   - Added descriptive `aria-label` attributes to all 6 recovery-step checkboxes on `/after-scam` so assistive technology distinguishes each checkbox clearly.
   - Added `aria-live="polite"` to dynamic result panels across Message Analyser, URL Analyser, Digital-Arrest Checklist, Android Context Helper, and Quiz Results.

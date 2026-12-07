@@ -23,8 +23,8 @@ def test_design_system_css_tokens_and_responsive_breakpoints(client):
     css = css_res.get_data(as_text=True)
 
     for expected in [
-        "--color-brand-primary: #0f5278",
-        "--max-width: 73.75rem",
+        "--color-brand-primary: #1d4ed8",
+        "--max-width: 75rem",
         ":focus-visible",
         "@media (max-width: 960px)",
         "@media (max-width: 900px)",
@@ -50,10 +50,23 @@ def test_navigation_active_state_and_footer_helplines(client):
     assert 'aria-current="page"' in home_html
     assert 'id="nav-toggle"' in home_html
     assert 'aria-controls="primary-navigation"' in home_html
-    assert "privacy-pillars" in home_html
-    assert "boundary-card" in home_html
+    assert "header-cta" in home_html
+    assert "td-hero" in home_html
+    assert "td-deck-shell" in home_html
+    assert "td-marquee" in home_html
+    assert "td-trio" in home_html
+    assert "td-bento" in home_html
+    assert "td-stack" in home_html
+    assert "td-tabs" in home_html
+    assert 'id="landing-sms-form"' in home_html
+    assert 'id="landing-url-form"' in home_html
+    assert 'id="landing-arrest-form"' in home_html
+    assert "td-privacy-shell" in home_html
+    assert "td-resource-row" in home_html
+    assert "td-closing-cta" in home_html
     assert "helpline-chip" in home_html
     assert "added in Phase 3" not in home_html
+    assert client.get("/static/js/home.js").status_code == 200
 
 
 def test_analyser_results_include_quick_recheck_links_and_severity_accents(client):

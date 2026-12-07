@@ -1,177 +1,789 @@
 {% extends "base.html" %}
-{% from "components.html" import feature_card, privacy_notice, emergency_strip %}
 
 {% block title %}Home{% endblock %}
 
 {% block content %}
-  <section class="hero">
-    <div class="container hero__grid">
-      <div class="hero__content">
-        <span class="eyebrow">Public Cybersecurity Awareness</span>
-        <h1 class="hero__title">Understand suspicious messages, deceptive links, and digital-arrest scams before you act.</h1>
-        <p class="hero__lead">
-          Scammers rely on urgency, fear, and impersonation. This privacy-conscious platform helps you spot
-          common warning signs in plain language and guides you to verified Indian reporting channels.
+  {# SECTION 1 — CENTERED TANDEM HERO + FULL-WIDTH 3-MODULE EQUAL TASK DECK #}
+  <section class="td-hero" aria-labelledby="hero-heading">
+    <div class="container">
+      <div class="td-hero__center">
+        <div class="td-pill-row">
+          <span class="td-pill">Public Cybersecurity Awareness</span>
+        </div>
+
+        <h1 id="hero-heading" class="td-hero__title">
+          See the scam before it sees you.
+        </h1>
+
+        <p class="td-hero__lead">
+          Suspicious messages, deceptive links and digital-arrest tactics are becoming harder to recognize. Understand the warning signs before you act.
         </p>
-        <div class="hero__actions">
-          <a class="btn btn--primary" href="{{ url_for('analyzer.message_analyser') }}">Explore Message Analyser</a>
-          <a class="btn btn--secondary" href="{{ url_for('analyzer.url_analyser') }}">Inspect a Suspicious Link</a>
-          <a class="btn btn--quiet" href="{{ url_for('main.digital_arrest') }}">Recognise Digital Arrest</a>
+
+        <div class="td-hero__actions">
+          <a class="btn btn--primary btn--lg" href="#live-walkthrough">Analyze a Message</a>
+          <a class="btn btn--secondary btn--lg" href="#core-modules">Explore Protection</a>
         </div>
       </div>
 
-      <aside class="hero__panel" aria-label="Core safety principles">
-        <div class="hero__panel-head">
-          <span class="badge badge--calm">Privacy-First Design</span>
-          <h2 class="hero__panel-title">How this platform protects your privacy</h2>
+      <div class="td-deck-stage td-deck-shell" id="hero-task-deck" aria-label="Three-module illustrative live threat-analysis deck">
+        <div class="td-deck-topbar">
+          <div class="td-float-row" aria-hidden="true">
+            <span class="td-float-chip td-float-chip--mint">
+              <span class="td-float-chip__dot"></span>
+              Illustrative sample · Banking alert reviewed
+            </span>
+            <span class="td-float-chip td-float-chip--amber">
+              <span class="td-float-chip__dot"></span>
+              Illustrative sample · Suspicious URL detected
+            </span>
+            <span class="td-float-chip td-float-chip--lavender">
+              <span class="td-float-chip__dot"></span>
+              Illustrative sample · Digital-arrest warning
+            </span>
+          </div>
+
+          <div class="td-deck-controls">
+            <span class="td-deck-sample-note">Illustrative previews</span>
+            <span class="td-deck-state" id="hero-deck-state" data-state="analyzing">State: Analyzing cues</span>
+            <button type="button" class="td-deck-btn" id="hero-deck-cycle" aria-label="Next illustrative deck stage">
+              Next state
+            </button>
+          </div>
         </div>
-        <ul class="privacy-pillars">
-          <li>
-            <strong>In-memory message checks</strong>
-            <span>Pasted texts are never saved to a database or shared with third-party services.</span>
-          </li>
-          <li>
-            <strong>No link visiting</strong>
-            <span>Submitted URLs are examined strictly as text—never opened, followed, or fetched.</span>
-          </li>
-          <li>
-            <strong>Advisory, not absolute</strong>
-            <span>"No known red flags" never guarantees a message, caller, or link is safe.</span>
-          </li>
-          <li>
-            <strong>Calm, non-blaming support</strong>
-            <span>If you suspect a scam, you are not to blame. Clear recovery steps are always one click away.</span>
-          </li>
-        </ul>
-      </aside>
+
+        <div class="td-deck-panels" role="region" aria-label="Equal core threat inspection previews">
+          {# CORE 1: MESSAGE ANALYSER #}
+          <article class="td-deck-card td-deck-card--msg is-highlighted" data-deck-index="0">
+            <div class="td-deck-card__top">
+              <div class="td-deck-identity">
+                <span class="td-deck-dot td-deck-dot--blue" aria-hidden="true"></span>
+                <span class="td-deck-card__kicker">Message Analyser</span>
+              </div>
+              <span class="td-state-pill td-state-pill--review" data-deck-badge="0">Review needed</span>
+            </div>
+
+            <p class="td-mini-quote">
+              "URGENT: SBI KYC suspended today. Enter OTP on link to keep account active."
+            </p>
+
+            <ul class="td-signal-pills" aria-label="Sample indicators">
+              <li>Impersonation</li>
+              <li>OTP request</li>
+              <li>Urgency trap</li>
+            </ul>
+
+            <div class="td-deck-card__foot">
+              <span class="td-deck-guidance">Never share OTPs; verify in official bank app.</span>
+              <a class="td-deck-card__link" href="{{ url_for('analyzer.message_analyser') }}">Message Analyser &rarr;</a>
+            </div>
+          </article>
+
+          {# CORE 2: URL ANALYSER #}
+          <article class="td-deck-card td-deck-card--url" data-deck-index="1">
+            <div class="td-deck-card__top">
+              <div class="td-deck-identity">
+                <span class="td-deck-dot td-deck-dot--violet" aria-hidden="true"></span>
+                <span class="td-deck-card__kicker">URL Analyser</span>
+              </div>
+              <span class="td-state-pill td-state-pill--analyzing" data-deck-badge="1">Analyzing text</span>
+            </div>
+
+            <div class="td-mini-url" aria-label="Sample suspicious domain breakdown">
+              <span class="td-mini-url__decoy">sbi.co.in.</span><span class="td-mini-url__host">kyc-verify.invalid</span>
+            </div>
+
+            <ul class="td-signal-pills" aria-label="Sample URL structural indicators">
+              <li>Brand in subdomain</li>
+              <li>Nested depth</li>
+              <li>Text-only</li>
+            </ul>
+
+            <div class="td-deck-card__foot">
+              <span class="td-deck-guidance">Domain is not owned by SBI; inspected as text only.</span>
+              <a class="td-deck-card__link" href="{{ url_for('analyzer.url_analyser') }}">URL Analyser &rarr;</a>
+            </div>
+          </article>
+
+          {# CORE 3: DIGITAL ARREST #}
+          <article class="td-deck-card td-deck-card--arrest" data-deck-index="2">
+            <div class="td-deck-card__top">
+              <div class="td-deck-identity">
+                <span class="td-deck-dot td-deck-dot--amber" aria-hidden="true"></span>
+                <span class="td-deck-card__kicker">Digital Arrest</span>
+              </div>
+              <span class="td-state-pill td-state-pill--complete" data-deck-badge="2">Analysis complete</span>
+            </div>
+
+            <p class="td-mini-quote">
+              "Stay on video call with CBI desk and transfer funds to RBI escrow to clear FIR."
+            </p>
+
+            <ul class="td-signal-pills" aria-label="Sample digital arrest indicators">
+              <li>Fake officer</li>
+              <li>Secrecy demand</li>
+              <li>Escrow lure</li>
+            </ul>
+
+            <div class="td-deck-card__foot">
+              <span class="td-deck-guidance">Police never arrest over video call; disconnect safely.</span>
+              <a class="td-deck-card__link" href="{{ url_for('main.digital_arrest') }}">Call Checklist &rarr;</a>
+            </div>
+          </article>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="threats-heading">
+  {# SECTION 2 — HORIZONTAL MOVING PROTECTION STRIP WITH EDGE FADE #}
+  <section class="td-marquee-wrap" aria-label="Platform capabilities strip">
+    <div class="td-marquee" tabindex="0">
+      <div class="td-marquee__track">
+        <span class="td-marquee__item"><span class="td-marquee__dot" aria-hidden="true"></span>SMS Scam Detection</span>
+        <span class="td-marquee__item"><span class="td-marquee__dot" aria-hidden="true"></span>Phishing Awareness</span>
+        <span class="td-marquee__item"><span class="td-marquee__dot" aria-hidden="true"></span>URL Inspection</span>
+        <span class="td-marquee__item"><span class="td-marquee__dot" aria-hidden="true"></span>Digital Arrest Awareness</span>
+        <span class="td-marquee__item"><span class="td-marquee__dot" aria-hidden="true"></span>Android Permission Guidance</span>
+        <span class="td-marquee__item"><span class="td-marquee__dot" aria-hidden="true"></span>Scam Recovery Guidance</span>
+      </div>
+      <div class="td-marquee__track" aria-hidden="true">
+        <span class="td-marquee__item"><span class="td-marquee__dot"></span>SMS Scam Detection</span>
+        <span class="td-marquee__item"><span class="td-marquee__dot"></span>Phishing Awareness</span>
+        <span class="td-marquee__item"><span class="td-marquee__dot"></span>URL Inspection</span>
+        <span class="td-marquee__item"><span class="td-marquee__dot"></span>Digital Arrest Awareness</span>
+        <span class="td-marquee__item"><span class="td-marquee__dot"></span>Android Permission Guidance</span>
+        <span class="td-marquee__item"><span class="td-marquee__dot"></span>Scam Recovery Guidance</span>
+      </div>
+    </div>
+  </section>
+
+  {# SECTION 3 — CORE MODULE SHOWCASE (EQUAL 3-COLUMN SURFACE) #}
+  <section class="td-section" id="core-modules" aria-labelledby="core-modules-heading">
     <div class="container">
-      <div class="section__header">
-        <span class="eyebrow">Threat Landscape</span>
-        <h2 id="threats-heading" class="section__title">Common Threats Covered</h2>
-        <p class="section__subtitle">
-          Understand the tactics behind everyday phishing messages, impersonation calls, deceptive web links, and sensitive mobile permissions.
+      <div class="td-section__head td-section__head--center">
+        <span class="td-pill">Core Capabilities</span>
+        <h2 id="core-modules-heading" class="td-section__title">
+          Three ways to stay ahead of digital scams.
+        </h2>
+        <p class="td-section__subtitle">
+          Every core CyberShield module tackles a distinct scam vector transparently in memory with zero storage of personal inputs.
         </p>
       </div>
 
-      <div class="grid grid--2">
-        {{ feature_card(
-          title="Phishing & Smishing Messages",
-          description="Attackers imitate banks, delivery services, or utilities via SMS, WhatsApp, and email to create artificial urgency and capture OTPs, PINs, or payments.",
-          href=url_for('analyzer.message_analyser'),
-          link_label="Open Message Analyser",
-          tag="Text Analysis",
-          variant="threat"
-        ) }}
+      <div class="td-trio">
+        <article class="td-core-card td-core-card--mint">
+          <div class="td-core-card__art" aria-hidden="true">
+            <div class="td-art-bubble">
+              <span class="td-art-tag">SMS · WhatsApp · Email</span>
+              <p><mark class="td-mark td-mark--warn">URGENT</mark>: KYC suspended. Reply with <mark class="td-mark td-mark--red">OTP</mark> now.</p>
+            </div>
+          </div>
+          <div class="td-core-card__body">
+            <h3 class="td-core-card__title">Message Analyser</h3>
+            <p class="td-core-card__text">
+              Evaluate text in memory for bank impersonation, fear urgency, OTP lures, and SMS scam likelihood using contextual rules and ML.
+            </p>
+          </div>
+          <div class="td-core-card__foot">
+            <a class="btn btn--primary td-btn-equal" href="{{ url_for('analyzer.message_analyser') }}">Open Message Analyser</a>
+          </div>
+        </article>
 
-        {{ feature_card(
-          title="Digital-Arrest Coercion",
-          description="Impersonators posing as police, CBI, customs, or telecom officials threaten arrest over video calls, demand secrecy, and pressure victims into 'safe-account' transfers.",
-          href=url_for('main.digital_arrest'),
-          link_label="Read Digital-Arrest Guide",
-          tag="Core Awareness",
-          variant="threat"
-        ) }}
+        <article class="td-core-card td-core-card--lavender">
+          <div class="td-core-card__art" aria-hidden="true">
+            <div class="td-art-bubble">
+              <span class="td-art-tag">Zero Link Fetching</span>
+              <p class="mono-text"><del>sbi.co.in.</del><strong>kyc-check.invalid</strong></p>
+            </div>
+          </div>
+          <div class="td-core-card__body">
+            <h3 class="td-core-card__title">URL Analyser</h3>
+            <p class="td-core-card__text">
+              Inspect look-alike domains, hidden subdomains, IP hosts, punycode tricks, and shorteners purely as text without visiting links.
+            </p>
+          </div>
+          <div class="td-core-card__foot">
+            <a class="btn btn--primary td-btn-equal" href="{{ url_for('analyzer.url_analyser') }}">Open URL Analyser</a>
+          </div>
+        </article>
 
-        {{ feature_card(
-          title="Deceptive & Obfuscated URLs",
-          description="Fraudulent links hide behind look-alike spellings, misleading subdomains, IP addresses, punycode characters, or unverified link shorteners.",
-          href=url_for('analyzer.url_analyser'),
-          link_label="Open URL Analyser",
-          tag="Link Inspection",
-          variant="threat"
-        ) }}
-
-        {{ feature_card(
-          title="Sensitive Android Access",
-          description="Certain Android settings—such as Accessibility, Notification access, Overlay display, and Install unknown apps—can be abused if granted to untrusted apps.",
-          href=url_for('main.android_guide'),
-          link_label="Review Android Permissions",
-          tag="Guidance Only",
-          variant="threat"
-        ) }}
+        <article class="td-core-card td-core-card--yellow">
+          <div class="td-core-card__art" aria-hidden="true">
+            <div class="td-art-bubble">
+              <span class="td-art-tag">Coercion Checklist</span>
+              <p>Caller claims Police / CBI and demands a "safe-account" transfer.</p>
+            </div>
+          </div>
+          <div class="td-core-card__body">
+            <h3 class="td-core-card__title">Digital Arrest</h3>
+            <p class="td-core-card__text">
+              Identify video-call surveillance, forged arrest warrants, secrecy demands, and payment scripts with an interactive call checklist.
+            </p>
+          </div>
+          <div class="td-core-card__foot">
+            <a class="btn btn--primary td-btn-equal" href="{{ url_for('main.digital_arrest') }}">Open Digital-Arrest Guide</a>
+          </div>
+        </article>
       </div>
     </div>
   </section>
 
-  <section class="section section--tinted" aria-labelledby="modules-heading">
+  {# SECTION 4 — PRODUCT FEATURE BENTO (6 MODULES, CLEAN OPEN SURFACES) #}
+  <section class="td-section td-section--warm" id="feature-bento" aria-labelledby="bento-heading">
     <div class="container">
-      <div class="section__header">
-        <span class="eyebrow">How It Helps</span>
-        <h2 id="modules-heading" class="section__title">Platform Modules</h2>
-        <p class="section__subtitle">
-          Every module focuses on transparent, plain-language explanations rather than opaque labels.
+      <div class="td-section__head">
+        <span class="td-pill">Platform Modules</span>
+        <h2 id="bento-heading" class="td-section__title">Six specialized modules built for clarity.</h2>
+        <p class="td-section__subtitle">
+          Three core verification capabilities supported by device permission awareness, scenario lessons, and after-scam recovery.
         </p>
       </div>
 
-      <div class="grid grid--3">
-        {{ feature_card(
-          title="Explainable Scoring (0–100)",
-          description="Contextual rules evaluate combinations of impersonation, urgency, threats, secrecy, and payment demands—reducing false alarms on genuine bank or delivery alerts.",
-          href=url_for('analyzer.message_analyser'),
-          link_label="View Scoring Structure",
-          tag="Transparent Rules",
-          variant="module",
-          step_num="01"
-        ) }}
+      <div class="td-bento">
+        <a class="td-bento-card td-bento-card--core" href="{{ url_for('analyzer.message_analyser') }}">
+          <div class="td-bento-card__head">
+            <span class="td-bento-num">01</span>
+            <span class="td-bento-tag">Core Tool</span>
+          </div>
+          <h3 class="td-bento-card__title">Message Analyser</h3>
+          <p class="td-bento-card__text">Contextual phrase rules and dataset-trained SMS signals explained clearly.</p>
+          <div class="td-bento-strip td-bento-strip--mint" aria-hidden="true">
+            <span>Impersonation</span><span>Urgency</span><span>OTP Lure</span>
+          </div>
+        </a>
 
-        {{ feature_card(
-          title="Lessons, Scenarios & Reporting",
-          description="Short, practical lessons, interactive quizzes, and verified official reporting links including 1930, cybercrime.gov.in, and CERT-In.",
-          href=url_for('main.learning'),
-          link_label="Explore Lessons & Reporting",
-          tag="Interactive Quiz",
-          variant="module",
-          step_num="02"
-        ) }}
+        <a class="td-bento-card td-bento-card--core" href="{{ url_for('analyzer.url_analyser') }}">
+          <div class="td-bento-card__head">
+            <span class="td-bento-num">02</span>
+            <span class="td-bento-tag">Core Tool</span>
+          </div>
+          <h3 class="td-bento-card__title">URL Analyser</h3>
+          <p class="td-bento-card__text">Structural domain inspection exposing misleading prefixes without touching the host.</p>
+          <div class="td-bento-strip td-bento-strip--lavender mono-text" aria-hidden="true">
+            <span>Host: kyc-check.invalid</span>
+          </div>
+        </a>
 
-        {{ feature_card(
-          title="Ordered After-Scam Recovery",
-          description="Step-by-step guidance on reporting financial fraud via 1930, alerting your bank, and preserving chat and transaction evidence calmly.",
-          href=url_for('main.after_scam'),
-          link_label="View Recovery Steps",
-          tag="Recovery Guide",
-          variant="module",
-          step_num="03"
-        ) }}
+        <a class="td-bento-card td-bento-card--core" href="{{ url_for('main.digital_arrest') }}">
+          <div class="td-bento-card__head">
+            <span class="td-bento-num">03</span>
+            <span class="td-bento-tag">Core Tool</span>
+          </div>
+          <h3 class="td-bento-card__title">Digital Arrest</h3>
+          <p class="td-bento-card__text">Real-time checklist for video-call intimidation and fake-authority pressure.</p>
+          <div class="td-bento-strip td-bento-strip--yellow" aria-hidden="true">
+            <span>Never pay to prove innocence</span>
+          </div>
+        </a>
+
+        <a class="td-bento-card td-bento-card--span5" href="{{ url_for('main.android_guide') }}">
+          <div class="td-bento-card__head">
+            <span class="td-bento-num">04</span>
+            <span class="td-bento-tag">Device Guide</span>
+          </div>
+          <h3 class="td-bento-card__title">Android Permissions</h3>
+          <p class="td-bento-card__text">Understand Accessibility, Notification access, Overlays, and sideloading risks without scanning APKs.</p>
+          <div class="td-bento-strip" aria-hidden="true">
+            <span>Accessibility</span><span>Overlay</span><span>Unknown Apps</span>
+          </div>
+        </a>
+
+        <a class="td-bento-card td-bento-card--span4" href="{{ url_for('main.learning') }}">
+          <div class="td-bento-card__head">
+            <span class="td-bento-num">05</span>
+            <span class="td-bento-tag">Education</span>
+          </div>
+          <h3 class="td-bento-card__title">Lessons &amp; Reporting</h3>
+          <p class="td-bento-card__text">Practice spotting fictional scam scripts with an 8-question interactive quiz and reporting guides.</p>
+          <div class="td-bento-strip" aria-hidden="true">
+            <span>6 Scenarios</span><span>8 Quiz Questions</span>
+          </div>
+        </a>
+
+        <a class="td-bento-card td-bento-card--span3" href="{{ url_for('main.after_scam') }}">
+          <div class="td-bento-card__head">
+            <span class="td-bento-num">06</span>
+            <span class="td-bento-tag">Recovery</span>
+          </div>
+          <h3 class="td-bento-card__title">After-Scam Help</h3>
+          <p class="td-bento-card__text">Calm 6-step plan: dial 1930, file on cybercrime.gov.in, freeze cards, and preserve proof.</p>
+          <div class="td-bento-strip td-bento-strip--mint" aria-hidden="true">
+            <span>Helpline 1930</span>
+          </div>
+        </a>
       </div>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="scope-heading">
+  {# SECTION 5 — HOW IT WORKS: CLEAN STACKED PASTEL STEPS #}
+  <section class="td-section" id="how-it-works" aria-labelledby="how-heading">
     <div class="container">
-      <div class="section__header">
-        <span class="eyebrow">Transparency</span>
-        <h2 id="scope-heading" class="section__title">Scope &amp; Safety Boundaries</h2>
-        <p class="section__subtitle">
-          Clear boundaries ensure you know exactly what these educational tools check—and what they do not.
+      <div class="td-section__head td-section__head--center">
+        <span class="td-pill">Three-Step Clarity</span>
+        <h2 id="how-heading" class="td-section__title">
+          From a suspicious message to a clearer next step.
+        </h2>
+        <p class="td-section__subtitle">
+          Built for calm decisions when a text, link, or caller demands urgency.
         </p>
       </div>
-      <div class="grid grid--3">
-        <article class="boundary-card">
-          <h3 class="boundary-card__title">Advisory Indicators Only</h3>
-          <p class="boundary-card__text">
-            Scores reflect weighted contextual rule matches, not calibrated probabilities or proof of safety.
-          </p>
+
+      <div class="td-stack">
+        <article class="td-stack-card td-stack-card--1 td-stack-card--blue">
+          <div class="td-stack-card__copy">
+            <span class="td-stack-num">01 — SUBMIT</span>
+            <h3 class="td-stack-card__title">Paste a suspicious message or inspect a questionable URL.</h3>
+            <p class="td-stack-card__text">
+              Open Message Analyser, URL Analyser, or the Digital-Arrest checklist. Submissions run ephemerally in memory and are discarded right after response generation.
+            </p>
+          </div>
+          <div class="td-stack-card__visual" aria-hidden="true">
+            <div class="td-stack-preview">
+              <span class="td-stack-preview__label">Ephemeral Text Check</span>
+              <p>"PAN update required today—verify via unknown link..."</p>
+            </div>
+          </div>
         </article>
-        <article class="boundary-card">
-          <h3 class="boundary-card__title">No Device or File Scanning</h3>
-          <p class="boundary-card__text">
-            This platform does not scan or classify APK files, monitor live phone calls, or read your WhatsApp chats.
-          </p>
+
+        <article class="td-stack-card td-stack-card--2 td-stack-card--mint">
+          <div class="td-stack-card__copy">
+            <span class="td-stack-num">02 — ANALYZE</span>
+            <h3 class="td-stack-card__title">Understand the warning signs through contextual indicators.</h3>
+            <p class="td-stack-card__text">
+              Review why a message, domain, or call script stands out—impersonation claims, deadline threats, obfuscated hostnames, or isolation pressure.
+            </p>
+          </div>
+          <div class="td-stack-card__visual" aria-hidden="true">
+            <div class="td-stack-preview">
+              <span class="td-stack-preview__label">Matched Indicators</span>
+              <ul class="td-stack-signals">
+                <li><span class="td-dot td-dot--amber"></span>Authority impersonation &amp; deadline urgency</li>
+                <li><span class="td-dot td-dot--red"></span>OTP, UPI PIN, or safe-account transfer trap</li>
+              </ul>
+            </div>
+          </div>
         </article>
-        <article class="boundary-card">
-          <h3 class="boundary-card__title">Opt-In External Checks</h3>
-          <p class="boundary-card__text">
-            External URL reputation checks only run with your explicit opt-in using privacy-reduced indicators.
-          </p>
+
+        <article class="td-stack-card td-stack-card--3 td-stack-card--lavender">
+          <div class="td-stack-card__copy">
+            <span class="td-stack-num">03 — ACT SAFELY</span>
+            <h3 class="td-stack-card__title">See the explanation and understand what to do next.</h3>
+            <p class="td-stack-card__text">
+              Verify through official apps or family first, hang up on pressured video calls, and dial 1930 or report at cybercrime.gov.in if money or codes were exposed.
+            </p>
+          </div>
+          <div class="td-stack-card__visual" aria-hidden="true">
+            <div class="td-stack-preview">
+              <span class="td-stack-preview__label">Clear Next Action</span>
+              <p>Pause &middot; Verify via official app &middot; Dial <strong>1930</strong> if compromised</p>
+            </div>
+          </div>
         </article>
       </div>
     </div>
   </section>
 
-  {{ emergency_strip() }}
+  {# SECTION 6 — INTERACTIVE 3-MODULE & SCAM CATEGORY TABS #}
+  <section class="td-section td-section--warm" id="scam-tabs" aria-labelledby="tabs-heading">
+    <div class="container">
+      <div class="td-section__head td-section__head--center">
+        <span class="td-pill">Scam Pattern Explorer</span>
+        <h2 id="tabs-heading" class="td-section__title">Different scams. Different warning signs.</h2>
+        <p class="td-section__subtitle">
+          Compare how Message Analyser, URL Analyser, and Digital Arrest expose real-world scam patterns.
+        </p>
+      </div>
+
+      <div class="td-tabs-wrap">
+        <div class="td-tabs" role="tablist" aria-label="Primary capability tabs">
+          <button
+            type="button"
+            class="td-tab is-active"
+            role="tab"
+            id="tab-btn-message"
+            aria-selected="true"
+            aria-controls="tab-panel"
+            data-tab="message"
+          >
+            Message Analyser
+          </button>
+          <button
+            type="button"
+            class="td-tab"
+            role="tab"
+            id="tab-btn-url"
+            aria-selected="false"
+            aria-controls="tab-panel"
+            data-tab="url"
+          >
+            URL Analyser
+          </button>
+          <button
+            type="button"
+            class="td-tab"
+            role="tab"
+            id="tab-btn-arrest"
+            aria-selected="false"
+            aria-controls="tab-panel"
+            data-tab="arrest"
+          >
+            Digital Arrest
+          </button>
+        </div>
+
+        <div class="td-scenario-pills" aria-label="Illustrative threat category presets">
+          <button type="button" class="td-chip-btn is-active" data-scenario="banking_upi">Banking &amp; UPI</button>
+          <button type="button" class="td-chip-btn" data-scenario="delivery">Delivery Scams</button>
+          <button type="button" class="td-chip-btn" data-scenario="digital_arrest">Digital Arrest</button>
+          <button type="button" class="td-chip-btn" data-scenario="links">Suspicious Links</button>
+        </div>
+
+        <div
+          class="td-tab-panel"
+          id="tab-panel"
+          role="tabpanel"
+          aria-labelledby="tab-btn-message"
+          aria-live="polite"
+        >
+          <div class="td-tab-panel__preview">
+            <div class="td-tab-preview-card__head">
+              <span class="td-pill" id="tab-preview-module">Message Analyser</span>
+              <span class="td-deck-sample-note" id="tab-preview-badge">Illustrative · Banking &amp; UPI</span>
+            </div>
+            <blockquote class="td-tab-quote" id="tab-preview-example">
+              "URGENT: Your bank KYC expires tonight. Visit our verification link and submit your OTP + UPI PIN to avoid account freeze."
+            </blockquote>
+            <div class="td-tab-indicators" id="tab-preview-indicators">
+              <span class="td-ind-chip">Bank impersonation</span>
+              <span class="td-ind-chip">Urgent freeze threat</span>
+              <span class="td-ind-chip">OTP / UPI PIN demand</span>
+            </div>
+          </div>
+
+          <div class="td-tab-panel__details">
+            <h3 class="td-tab-panel__title" id="tab-detail-title">Message Analyser · Banking &amp; UPI Phishing</h3>
+            <p class="td-tab-panel__desc" id="tab-detail-desc">
+              Fraudsters send urgent KYC, PAN, or UPI reward lures claiming instant account suspension so victims rush without checking their real banking app.
+            </p>
+            <div class="td-tab-safe">
+              <strong>Suggested safe action:</strong>
+              <p id="tab-detail-action">Do not click links or share OTP/UPI PIN. Check account notices directly inside your official bank app.</p>
+            </div>
+            <div class="td-tab-panel__cta">
+              <a class="btn btn--primary" id="tab-cta-link" href="{{ url_for('analyzer.message_analyser') }}">
+                Open Message Analyser
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {# SECTION 7 — LIVE BACKEND WALKTHROUGH (ALL 3 REAL APIS) #}
+  <section class="td-section" id="live-walkthrough" aria-labelledby="walkthrough-heading">
+    <div class="container">
+      <div class="td-section__head td-section__head--center">
+        <span class="td-pill">Interactive Product Demo</span>
+        <h2 id="walkthrough-heading" class="td-section__title">See how message analysis works.</h2>
+        <p class="td-section__subtitle">
+          Try all three tools live against our Flask backend—evaluate SMS text, inspect URLs as text, or test the digital-arrest checklist.
+        </p>
+      </div>
+
+      <div class="td-walkthrough-shell">
+        <div class="td-walkthrough-modes" role="tablist" aria-label="Live inspection modes">
+          <button
+            type="button"
+            class="td-mode-btn is-active"
+            role="tab"
+            aria-selected="true"
+            id="mode-btn-sms"
+            data-mode="sms"
+          >
+            Message Analyser
+          </button>
+          <button
+            type="button"
+            class="td-mode-btn"
+            role="tab"
+            aria-selected="false"
+            id="mode-btn-url"
+            data-mode="url"
+          >
+            URL Analyser
+          </button>
+          <button
+            type="button"
+            class="td-mode-btn"
+            role="tab"
+            aria-selected="false"
+            id="mode-btn-arrest"
+            data-mode="arrest"
+          >
+            Digital Arrest Checklist
+          </button>
+        </div>
+
+        {# MODE 1: REAL SMS ANALYSER #}
+        <div class="td-mode-pane" id="pane-mode-sms">
+          <form class="td-live-form" id="landing-sms-form" novalidate>
+            <div class="form-group">
+              <div class="form-label-row">
+                <label class="form-label" for="landing-sms-input">
+                  SMS Message Text (maximum 5000 characters)
+                </label>
+                <span class="char-counter" id="landing-sms-counter" aria-live="polite">0 / 5000</span>
+              </div>
+              <textarea
+                class="form-control form-control--textarea"
+                id="landing-sms-input"
+                name="message"
+                rows="3"
+                maxlength="5000"
+                placeholder="Paste a sample SMS message here—no personal details needed."
+              ></textarea>
+            </div>
+            <div class="lp-demo-controls">
+              <div class="form-actions form-actions--wrap">
+                <button type="submit" class="btn btn--primary" id="landing-sms-submit">Analyze SMS Live</button>
+                <button type="button" class="btn btn--quiet" id="landing-sms-clear">Clear</button>
+              </div>
+              <div class="lp-demo-samples" aria-label="Fictional SMS examples">
+                <span class="sample-bar__label">Samples:</span>
+                <button type="button" class="btn btn--quiet btn--sm landing-sample-btn" data-sample="phishing_kyc">KYC Phishing</button>
+                <button type="button" class="btn btn--quiet btn--sm landing-sample-btn" data-sample="upi_scam">UPI Scam</button>
+                <button type="button" class="btn btn--quiet btn--sm landing-sample-btn" data-sample="delivery_scam">Delivery Lure</button>
+                <button type="button" class="btn btn--quiet btn--sm landing-sample-btn" data-sample="benign_message">Ordinary SMS</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        {# MODE 2: REAL TEXT-ONLY URL ANALYSER #}
+        <div class="td-mode-pane" id="pane-mode-url" hidden>
+          <form class="td-live-form" id="landing-url-form" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="landing-url-input">
+                URL to Inspect Strictly as Text (never opened or fetched)
+              </label>
+              <input
+                type="text"
+                class="form-control form-control--mono"
+                id="landing-url-input"
+                name="url"
+                maxlength="2048"
+                placeholder="Example: sbi.co.in.kyc-verify-update.invalid/login"
+              >
+            </div>
+            <div class="lp-demo-controls">
+              <div class="form-actions form-actions--wrap">
+                <button type="submit" class="btn btn--primary" id="landing-url-submit">Inspect URL Live</button>
+                <button type="button" class="btn btn--quiet" id="landing-url-clear">Clear</button>
+              </div>
+              <div class="lp-demo-samples" aria-label="Fictional URL examples">
+                <span class="sample-bar__label">Samples:</span>
+                <button type="button" class="btn btn--quiet btn--sm landing-url-sample" data-url-sample="subdomain">Brand Subdomain</button>
+                <button type="button" class="btn btn--quiet btn--sm landing-url-sample" data-url-sample="ip_apk">IP + APK Link</button>
+                <button type="button" class="btn btn--quiet btn--sm landing-url-sample" data-url-sample="shortener">Shortened Link</button>
+                <button type="button" class="btn btn--quiet btn--sm landing-url-sample" data-url-sample="official">Official Portal</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        {# MODE 3: REAL DIGITAL ARREST CHECKLIST #}
+        <div class="td-mode-pane" id="pane-mode-arrest" hidden>
+          <form class="td-live-form" id="landing-arrest-form" novalidate>
+            <fieldset class="form-fieldset">
+              <legend class="form-legend">Select caller warning signs to evaluate via Digital-Arrest Checklist API:</legend>
+              <div class="td-arrest-checks">
+                <label class="checklist-option">
+                  <input type="checkbox" name="landing_signs" value="authority_claim">
+                  <span>Caller claims to be Police, CBI, ED, Customs, RBI, or TRAI</span>
+                </label>
+                <label class="checklist-option">
+                  <input type="checkbox" name="landing_signs" value="video_call_pressure">
+                  <span>Demands staying continuously on video call and refuses hang-up</span>
+                </label>
+                <label class="checklist-option">
+                  <input type="checkbox" name="landing_signs" value="secrecy_demand">
+                  <span>Tells you to stay alone and keep family or bank staff unaware</span>
+                </label>
+                <label class="checklist-option">
+                  <input type="checkbox" name="landing_signs" value="safe_account_transfer">
+                  <span>Asks to transfer money to a "safe account" or verification escrow</span>
+                </label>
+              </div>
+            </fieldset>
+            <div class="form-actions form-actions--wrap">
+              <button type="submit" class="btn btn--primary" id="landing-arrest-submit">Assess Warning Signs Live</button>
+              <button type="button" class="btn btn--quiet" id="landing-arrest-clear">Reset Checks</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="lp-demo-output" id="landing-sms-output" aria-live="polite">
+          <div class="lp-demo-empty" id="landing-sms-placeholder">
+            <strong>Live output panel</strong>
+            <p>
+              Submit an SMS, URL, or checklist selection above to inspect real Flask API indicators and safety recommendations.
+            </p>
+          </div>
+        </div>
+
+        <div class="lp-demo-footer td-walkthrough-foot">
+          <a href="{{ url_for('analyzer.message_analyser') }}">Full Message Analyser &rarr;</a>
+          <a href="{{ url_for('analyzer.url_analyser') }}">Full URL Analyser &rarr;</a>
+          <a href="{{ url_for('main.digital_arrest') }}">Full Digital-Arrest Guide &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {# SECTION 8 — PRIVACY & ANIMATED ACCESS-SCOPE SECTION (STREAMLINED, ZERO NESTED BORDER SPAM) #}
+  <section class="td-section td-section--warm" id="privacy-scope" aria-labelledby="privacy-heading">
+    <div class="container td-privacy-shell">
+      <div class="td-privacy-top">
+        <div class="td-privacy-radar" aria-hidden="true">
+          <svg class="td-radar-svg" viewBox="0 0 120 120" width="84" height="84" fill="none">
+            <circle class="td-radar-ring td-radar-ring--outer" cx="60" cy="60" r="52" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 6"/>
+            <circle class="td-radar-ring td-radar-ring--mid" cx="60" cy="60" r="38" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M60 28l22 9v17c0 15-9.5 27.5-22 33-12.5-5.5-22-18-22-33V37l22-9z" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.5"/>
+            <path d="M51 60l6 6 12-13" stroke="#0d9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <div class="td-privacy-head">
+          <span class="td-pill">Privacy-First Architecture</span>
+          <h2 id="privacy-heading" class="td-section__title">
+            Your messages deserve a little more privacy.
+          </h2>
+          <p class="td-section__subtitle">
+            CyberShield runs with zero user accounts, zero saved logs, and zero automatic link fetching.
+          </p>
+        </div>
+
+        <div class="td-scope-filter" role="group" aria-label="Filter platform scope items">
+          <button type="button" class="td-chip-btn is-active" data-scope-filter="all">All Scope</button>
+          <button type="button" class="td-chip-btn" data-scope-filter="does">Does Check</button>
+          <button type="button" class="td-chip-btn" data-scope-filter="does-not">Never Touches</button>
+        </div>
+      </div>
+
+      <div class="td-privacy-cols" id="privacy-scope-grid">
+        <div class="td-scope-panel td-scope-panel--mint" data-scope-group="does">
+          <div class="td-scope-panel__head">
+            <span class="td-scope-dot td-scope-dot--mint" aria-hidden="true"></span>
+            <h3>What the platform does</h3>
+          </div>
+          <ul class="td-scope-list">
+            <li>
+              <strong>Analyzes submitted text in memory</strong>
+              <span>Processes pasted SMS, WhatsApp, or email text ephemerally and discards it immediately.</span>
+            </li>
+            <li>
+              <strong>Identifies supported suspicious patterns</strong>
+              <span>Evaluates contextual rules, SMS dataset cues, URL structure, and digital-arrest warning signs.</span>
+            </li>
+            <li>
+              <strong>Provides plain-language safety guidance</strong>
+              <span>Explains why an indicator stands out and links directly to official reporting steps.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="td-scope-panel td-scope-panel--restricted" data-scope-group="does-not">
+          <div class="td-scope-panel__head">
+            <span class="td-scope-dot td-scope-dot--muted" aria-hidden="true"></span>
+            <h3>What the platform does not do</h3>
+          </div>
+          <ul class="td-scope-list">
+            <li>
+              <strong>Automatically read private SMS inboxes</strong>
+              <span>CyberShield never connects to your phone, SMS inbox, or personal chat apps.</span>
+            </li>
+            <li>
+              <strong>Open, click, or fetch submitted URLs</strong>
+              <span>Links are parsed purely as text locally; optional reputation checks require explicit opt-in consent.</span>
+            </li>
+            <li>
+              <strong>Scan device files or classify APKs</strong>
+              <span>No APK files, documents, or installed device applications are ever uploaded or scanned.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {# SECTION 9 — INDIA CYBER SAFETY RESOURCES #}
+  <section class="td-section" id="india-resources" aria-labelledby="resources-heading">
+    <div class="container">
+      <div class="td-section__head">
+        <span class="td-pill">Official India Portals</span>
+        <h2 id="resources-heading" class="td-section__title">Official India cyber safety resources.</h2>
+        <p class="td-section__subtitle">
+          Direct government reporting channels if you encounter financial fraud, digital-arrest threats, or cybercrime.
+        </p>
+      </div>
+
+      <div class="td-resource-row">
+        <article class="td-resource-card">
+          <div class="td-resource-card__top">
+            <span class="td-resource-code">1930</span>
+            <span class="td-resource-kind">24/7 Helpline</span>
+          </div>
+          <h3>National Cyber Crime Helpline</h3>
+          <p>Report ongoing or recent financial fraud immediately so operators can alert participating banks.</p>
+          <a class="td-resource-link" href="{{ url_for('main.after_scam') }}">After-Scam Recovery Guide &rarr;</a>
+        </article>
+
+        <article class="td-resource-card">
+          <div class="td-resource-card__top">
+            <span class="td-resource-code mono-text">cybercrime.gov.in</span>
+            <span class="td-resource-kind">MHA / I4C Portal</span>
+          </div>
+          <h3>National Cyber Crime Portal</h3>
+          <p>Lodge formal citizen complaints for phishing links, UPI scams, and digital-arrest extortion.</p>
+          <a class="td-resource-link" href="{{ url_for('main.learning') }}#reporting-resources">Official Reporting Details &rarr;</a>
+        </article>
+
+        <article class="td-resource-card">
+          <div class="td-resource-card__top">
+            <span class="td-resource-code mono-text">cert-in.org.in</span>
+            <span class="td-resource-kind">Public Advisories</span>
+          </div>
+          <h3>CERT-In Security Advisories</h3>
+          <p>Read national public advisories covering phishing waves, malicious APKs, and coercion tactics.</p>
+          <a class="td-resource-link" href="{{ url_for('main.digital_arrest') }}">Digital-Arrest Red Flags &rarr;</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  {# SECTION 10 — DARK CLOSING CTA WITH AMBIENT LIGHTING #}
+  <section class="td-closing-cta" id="closing-cta" aria-labelledby="closing-cta-heading">
+    <div class="td-ambient td-ambient--blue" aria-hidden="true"></div>
+    <div class="td-ambient td-ambient--mint" aria-hidden="true"></div>
+    <div class="td-ambient td-ambient--lavender" aria-hidden="true"></div>
+
+    <div class="container td-closing-cta__inner">
+      <div class="td-closing-cta__copy">
+        <span class="td-pill td-pill--dark">Message Analyser &middot; URL Analyser &middot; Digital Arrest</span>
+        <h2 id="closing-cta-heading" class="td-closing-cta__title">Pause. Check. Stay protected.</h2>
+        <p class="td-closing-cta__text">
+          A little awareness can make a big difference when a suspicious message arrives.
+        </p>
+      </div>
+
+      <div class="td-closing-cta__actions">
+        <a class="btn td-closing-btn-primary btn--lg" href="{{ url_for('analyzer.message_analyser') }}">Analyze a Message</a>
+        <a class="btn td-closing-btn-secondary btn--lg" href="{{ url_for('analyzer.url_analyser') }}">Inspect a URL</a>
+        <a class="btn td-closing-btn-secondary btn--lg" href="{{ url_for('main.digital_arrest') }}">Digital-Arrest Guide</a>
+        <a class="btn td-closing-btn-ghost btn--lg" href="{{ url_for('main.learning') }}">Explore Safety Guides</a>
+      </div>
+    </div>
+  </section>
+
+  <script src="{{ url_for('static', filename='js/home.js') }}" defer></script>
 {% endblock %}

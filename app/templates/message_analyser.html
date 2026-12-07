@@ -42,7 +42,8 @@
               </div>
 
               <div class="engine-grid">
-                <article class="engine-card engine-card--ml" id="ml-classifier-card">
+                {% set ml_card_kind = 'urgent' if (ml_result and ml_result.status == 'ok' and ml_result.predicted_label == 'scam') else ('calm' if (ml_result and ml_result.status == 'ok') else 'caution') %}
+                <article class="engine-card engine-card--ml engine-card--{{ ml_card_kind }}" id="ml-classifier-card">
                   <div class="engine-card__head">
                     <span class="eyebrow">ML Classifier (SMS Dataset)</span>
                     {% if ml_result and ml_result.status == 'ok' %}
@@ -89,7 +90,7 @@
                   {% endif %}
                 </article>
 
-                <article class="engine-card engine-card--rules" id="rule-engine-card">
+                <article class="engine-card engine-card--rules engine-card--{{ result.category.badge_kind }}" id="rule-engine-card">
                   <div class="engine-card__head">
                     <span class="eyebrow">Contextual Rule Engine</span>
                     <span class="badge badge--{{ result.category.badge_kind }}">{{ result.category.label }}</span>

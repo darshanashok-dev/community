@@ -66,17 +66,17 @@
   <div class="container emergency-strip__inner">
     <div class="emergency-strip__content">
       <div class="emergency-strip__badges">
-        <span class="badge badge--calm">Helpline: 1930</span>
-        <span class="badge badge--calm mono-text">cybercrime.gov.in</span>
+        <span class="emergency-strip__chip">Helpline: <strong>1930</strong></span>
+        <span class="emergency-strip__chip mono-text">cybercrime.gov.in</span>
       </div>
-      <h2 id="emergency-strip-heading" class="emergency-strip__title">Need immediate help after a suspected scam?</h2>
+      <h2 id="emergency-strip-heading" class="emergency-strip__title">Need help after a suspected scam?</h2>
       <p class="emergency-strip__text">
         You are not to blame. In India, call the National Cyber Crime Helpline <strong>1930</strong>
         or report at <strong>cybercrime.gov.in</strong> as soon as possible.
       </p>
     </div>
     <div class="emergency-strip__actions">
-      <a class="btn btn--primary" href="{{ url_for('main.after_scam') }}">View Ordered Recovery Steps</a>
+      <a class="btn emergency-strip__btn btn--lg" href="{{ url_for('main.after_scam') }}">View Ordered Recovery Steps</a>
     </div>
   </div>
 </section>
