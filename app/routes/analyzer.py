@@ -13,6 +13,11 @@ from app.services.reputation_client import (
     check_safe_browsing_v5,
     lookup_rdap_domain,
 )
+from app.services.sms_ml_classifier import (
+    SmsClassifierValidationError,
+    classify_sms,
+    combine_sms_assessments,
+)
 from app.services.url_analyser import UrlValidationError, analyze_url_locally
 
 analyzer_bp = Blueprint("analyzer", __name__)
@@ -86,6 +91,8 @@ def message_analyser():
     selected_channel = "sms"
     error_message = None
     result = None
+    ml_result = None
+    hybrid_assessment = None
 
     if request.method == "POST":
         selected_channel = (request.form.get("channel") or "sms").strip().lower()
@@ -96,8 +103,14 @@ def message_analyser():
                 channel=selected_channel,
                 max_length=max_length,
             )
+            if selected_channel == "sms":
+                ml_result = classify_sms(
+                    raw_text=raw_message,
+                    max_length=max_length,
+                )
+                hybrid_assessment = combine_sms_assessments(result, ml_result)
             raw_message = ""
-        except MessageValidationError as exc:
+        except (MessageValidationError, SmsClassifierValidationError) as exc:
             error_message = str(exc)
             if selected_channel not in SUPPORTED_CHANNELS:
                 selected_channel = "sms"
@@ -110,6 +123,8 @@ def message_analyser():
             selected_channel=selected_channel,
             error_message=error_message,
             result=result,
+            ml_result=ml_result,
+            hybrid_assessment=hybrid_assessment,
         ),
         status_code,
     )
@@ -133,6 +148,70 @@ def api_analyze_message():
         return jsonify({"error": str(exc)}), 400
 
     return jsonify(result), 200
+
+
+@analyzer_bp.post("/api/analyze/sms")
+def api_analyze_sms():
+    """JSON endpoint combining dataset-trained ML SMS classification and contextual rules."""
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return jsonify({"error": "Invalid JSON payload."}), 400
+
+    raw_channel = payload.get("channel")
+    if raw_channel is not None:
+        if not isinstance(raw_channel, str) or raw_channel.strip().lower() != "sms":
+            return jsonify(
+                {
+                    "error": "This endpoint analyses SMS text only (channel must be 'sms')."
+                }
+            ), 400
+
+    max_length = current_app.config["MAX_MESSAGE_LENGTH"]
+    raw_sms = payload.get("message")
+    try:
+        rule_result = analyze_message(
+            raw_text=raw_sms,
+            channel="sms",
+            max_length=max_length,
+        )
+        ml_result = classify_sms(
+            raw_text=raw_sms,
+            max_length=max_length,
+        )
+    except (MessageValidationError, SmsClassifierValidationError) as exc:
+        return jsonify({"error": str(exc)}), 400
+
+    final_assessment = combine_sms_assessments(rule_result, ml_result)
+
+    return (
+        jsonify(
+            {
+                "channel": "sms",
+                "char_count": rule_result["char_count"],
+                "final_assessment": {
+                    "category_id": final_assessment["category_id"],
+                    "label": final_assessment["label"],
+                    "badge_kind": final_assessment["badge_kind"],
+                    "agreement_status": final_assessment["agreement_status"],
+                    "explanation": final_assessment["explanation"],
+                },
+                "model_prediction": ml_result,
+                "rule_analysis": {
+                    "score": rule_result["score"],
+                    "category": rule_result["category"],
+                    "score_breakdown": rule_result["score_breakdown"],
+                    "matched_indicators": rule_result["matched_indicators"],
+                    "matched_combinations": rule_result["matched_combinations"],
+                    "benign_contexts": rule_result["benign_contexts"],
+                    "has_digital_arrest_signs": rule_result["has_digital_arrest_signs"],
+                    "rules_version": rule_result["rules_version"],
+                },
+                "recommended_actions": final_assessment["recommended_actions"],
+                "advisory_note": rule_result["advisory_note"],
+            }
+        ),
+        200,
+    )
 
 
 @analyzer_bp.route("/url-analyser", methods=["GET", "POST"])

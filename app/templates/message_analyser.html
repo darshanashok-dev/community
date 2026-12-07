@@ -6,9 +6,9 @@
 {% block content %}
   {{ page_header(
     title="Phishing & Digital-Arrest Message Analyser",
-    subtitle="Inspect pasted SMS, WhatsApp, or email text for contextual phishing and coercion indicators.",
-    eyebrow="Module B — Message Analysis",
-    status_badge={"kind": "calm", "label": "In-Memory Contextual Rule Engine"}
+    subtitle="Inspect pasted SMS, WhatsApp, or email text using our contextual rule engine—plus a dataset-trained ML SMS classifier on SMS messages.",
+    eyebrow="Module B — Message & SMS Analysis",
+    status_badge={"kind": "calm", "label": "In-Memory Rules + SMS ML Classifier"}
   ) }}
 
   <section class="section">
@@ -24,24 +24,102 @@
         {% endif %}
 
         {% if result %}
-          <section class="result-panel result-panel--{{ result.category.badge_kind }}" id="analysis-result" aria-labelledby="result-heading" aria-live="polite">
-            <div class="result-panel__header">
-              <div class="result-panel__top">
-                <div>
-                  <span class="eyebrow">Advisory Analysis Result ({{ result.channel | upper }})</span>
-                  <h2 id="result-heading" class="result-panel__title">
-                    Score: {{ result.score }} / 100 —
-                    <span class="badge badge--{{ result.category.badge_kind }}">{{ result.category.label }}</span>
-                  </h2>
+          {% set top_badge = hybrid_assessment.badge_kind if hybrid_assessment else result.category.badge_kind %}
+          <section class="result-panel result-panel--{{ top_badge }}" id="analysis-result" aria-labelledby="result-heading" aria-live="polite">
+            {% if hybrid_assessment %}
+              <div class="result-panel__header">
+                <div class="result-panel__top">
+                  <div>
+                    <span class="eyebrow">Combined SMS Advisory Assessment</span>
+                    <h2 id="result-heading" class="result-panel__title">
+                      Final Assessment:
+                      <span class="badge badge--{{ hybrid_assessment.badge_kind }}">{{ hybrid_assessment.label }}</span>
+                    </h2>
+                  </div>
+                  <a class="btn btn--quiet btn--sm" href="#message-analyser-form">Check Another Message</a>
                 </div>
-                <a class="btn btn--quiet btn--sm" href="#message-analyser-form">Check Another Message</a>
+                <p class="result-panel__summary">{{ hybrid_assessment.explanation }}</p>
               </div>
-              <div class="score-meter" aria-hidden="true">
-                <div class="score-meter__fill score-meter__fill--{{ result.category.badge_kind }}" data-score="{{ result.score }}"></div>
-              </div>
-            </div>
 
-            <p class="result-panel__summary">{{ result.category.summary }}</p>
+              <div class="engine-grid">
+                <article class="engine-card engine-card--ml" id="ml-classifier-card">
+                  <div class="engine-card__head">
+                    <span class="eyebrow">ML Classifier (SMS Dataset)</span>
+                    {% if ml_result and ml_result.status == 'ok' %}
+                      <span class="badge badge--{{ 'urgent' if ml_result.predicted_label == 'scam' else 'calm' }}">
+                        {{ ml_result.predicted_display }}
+                      </span>
+                    {% else %}
+                      <span class="badge badge--caution">Model Unavailable</span>
+                    {% endif %}
+                  </div>
+
+                  {% if ml_result and ml_result.status == 'ok' %}
+                    <dl class="engine-stats">
+                      <div>
+                        <dt>Class</dt>
+                        <dd>{{ ml_result.predicted_label | upper }}</dd>
+                      </div>
+                      <div>
+                        <dt>Confidence</dt>
+                        <dd>{{ ml_result.confidence_percent }}%</dd>
+                      </div>
+                      <div>
+                        <dt>Scam Prob.</dt>
+                        <dd>{{ ml_result.scam_probability_percent }}%</dd>
+                      </div>
+                    </dl>
+
+                    {% if ml_result.top_indicators %}
+                      <div class="engine-card__signals">
+                        <span class="engine-card__sublabel">Top text indicators detected by model:</span>
+                        <ul class="signal-chips">
+                          {% for sig in ml_result.top_indicators %}
+                            <li class="signal-chip signal-chip--{{ 'scam' if sig.direction == 'scam_leaning' else 'benign' }}">
+                              <span>{{ sig.label }}</span>
+                              <span class="signal-chip__dir">{{ '+' if sig.direction == 'scam_leaning' else '-' }}</span>
+                            </li>
+                          {% endfor %}
+                        </ul>
+                      </div>
+                    {% endif %}
+                    <p class="form-hint">{{ ml_result.notice }}</p>
+                  {% else %}
+                    <p class="card__text">{{ ml_result.notice if ml_result else "ML classifier did not run." }}</p>
+                  {% endif %}
+                </article>
+
+                <article class="engine-card engine-card--rules" id="rule-engine-card">
+                  <div class="engine-card__head">
+                    <span class="eyebrow">Contextual Rule Engine</span>
+                    <span class="badge badge--{{ result.category.badge_kind }}">{{ result.category.label }}</span>
+                  </div>
+                  <p class="engine-card__score">Score: {{ result.score }} / 100</p>
+                  <div class="score-meter" aria-hidden="true">
+                    <div class="score-meter__fill score-meter__fill--{{ result.category.badge_kind }}" data-score="{{ result.score }}"></div>
+                  </div>
+                  <p class="card__text">{{ result.category.summary }}</p>
+                </article>
+              </div>
+            {% else %}
+              <div class="result-panel__header">
+                <div class="result-panel__top">
+                  <div>
+                    <span class="eyebrow">Advisory Analysis Result ({{ result.channel | upper }})</span>
+                    <h2 id="result-heading" class="result-panel__title">
+                      Score: {{ result.score }} / 100 —
+                      <span class="badge badge--{{ result.category.badge_kind }}">{{ result.category.label }}</span>
+                    </h2>
+                  </div>
+                  <a class="btn btn--quiet btn--sm" href="#message-analyser-form">Check Another Message</a>
+                </div>
+                <div class="score-meter" aria-hidden="true">
+                  <div class="score-meter__fill score-meter__fill--{{ result.category.badge_kind }}" data-score="{{ result.score }}"></div>
+                </div>
+              </div>
+
+              <p class="result-panel__summary">{{ result.category.summary }}</p>
+            {% endif %}
 
             {% if result.score_breakdown %}
               <dl class="meta-grid">
@@ -120,7 +198,7 @@
             <div class="result-block">
               <h3 class="result-block__title">Recommended Next Steps</h3>
               <ul class="plain-list">
-                {% for action in result.recommended_actions %}
+                {% for action in (hybrid_assessment.recommended_actions if hybrid_assessment else result.recommended_actions) %}
                   <li>{{ action }}</li>
                 {% endfor %}
               </ul>
@@ -129,7 +207,7 @@
                 {% if result.has_digital_arrest_signs %}
                   <a class="btn btn--secondary" href="{{ url_for('main.digital_arrest') }}#call-checklist">Open Digital-Arrest Call Checklist</a>
                 {% endif %}
-                {% if result.score >= 31 %}
+                {% if result.score >= 31 or (hybrid_assessment and hybrid_assessment.category_id != 'no_high_risk_indicators') %}
                   <a class="btn btn--primary" href="{{ url_for('main.after_scam') }}">Already Shared Info or Paid? View Recovery Steps</a>
                 {% endif %}
               </div>
@@ -145,14 +223,14 @@
         <form class="panel-form" method="post" action="{{ url_for('analyzer.message_analyser') }}" id="message-analyser-form" novalidate>
           <div class="panel-form__header">
             <h2 class="panel-form__title">Inspect a Message</h2>
-            <p class="panel-form__subtitle">Choose the channel and paste text below to check for phishing or digital-arrest indicators.</p>
+            <p class="panel-form__subtitle">Choose the channel and paste text below. SMS submissions are checked by both the contextual rule engine and our dataset-trained ML classifier.</p>
           </div>
           <div class="form-group">
             <label class="form-label" for="message-channel">Message Channel</label>
             <select class="form-control" id="message-channel" name="channel">
-              <option value="sms" {% if selected_channel == 'sms' %}selected{% endif %}>SMS</option>
-              <option value="whatsapp" {% if selected_channel == 'whatsapp' %}selected{% endif %}>WhatsApp</option>
-              <option value="email" {% if selected_channel == 'email' %}selected{% endif %}>Email</option>
+              <option value="sms" {% if selected_channel == 'sms' %}selected{% endif %}>SMS (Rules + ML Classifier)</option>
+              <option value="whatsapp" {% if selected_channel == 'whatsapp' %}selected{% endif %}>WhatsApp (Contextual Rules)</option>
+              <option value="email" {% if selected_channel == 'email' %}selected{% endif %}>Email (Contextual Rules)</option>
             </select>
           </div>
 
@@ -178,7 +256,7 @@
           </div>
 
           <div class="form-actions form-actions--wrap">
-            <button type="submit" class="btn btn--primary">Analyse Message</button>
+            <button type="submit" class="btn btn--primary" id="analyse-message-btn">Analyse Message</button>
             <button type="button" class="btn btn--quiet" id="clear-message-btn">Clear</button>
           </div>
 
@@ -212,7 +290,19 @@
         ) }}
 
         <div class="card">
-          <h2 class="card__title">Scoring Bands (0–100)</h2>
+          <h2 class="card__title">Dual SMS Detection Policy</h2>
+          <p class="card__text">
+            For SMS messages, the <strong>Contextual Rule Engine</strong> and the <strong>TF-IDF + Logistic Regression ML Classifier</strong> run side by side without averaging scores:
+          </p>
+          <ul class="band-list">
+            <li><span class="badge badge--urgent">High risk</span> Strong rule match, or rules + ML both flag risk</li>
+            <li><span class="badge badge--caution">Suspicious</span> Moderate rules, or ML flags a message rules missed</li>
+            <li><span class="badge badge--calm">No high-risk indicators detected</span> Both engines negative (advisory only)</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h2 class="card__title">Rule Scoring Bands (0–100)</h2>
           <p class="card__text">
             Scores represent weighted contextual rule matches—not calibrated probabilities—and remain advisory.
           </p>

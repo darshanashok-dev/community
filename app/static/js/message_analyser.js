@@ -72,6 +72,7 @@
   if (form && submitBtn) {
     form.addEventListener("submit", function () {
       form.setAttribute("aria-busy", "true");
+      submitBtn.classList.add("is-loading");
       submitBtn.textContent = "Analysing Message...";
     });
   }

@@ -1,0 +1,298 @@
+{
+  "model_name": "sms_tfidf_logreg_v1",
+  "model_version": "1.0.0",
+  "trained_at_utc": "2026-12-07T13:32:45.273495+00:00",
+  "sklearn_version": "1.9.1",
+  "artifact_filename": "sms_scam_model.joblib",
+  "artifact_sha256": "b615c3d75e68c9474888fe31247be3568809c629645e3fca3a10e078238360e6",
+  "training_config": {
+    "pipeline": "FeatureUnion(word_tfidf(1-2, min_df=2, max_features=12000), char_wb_tfidf(3-5, min_df=3, max_features=20000)) -> LogisticRegression(class_weight='balanced')",
+    "selected_C": 4.0,
+    "random_state": 42,
+    "splitting_strategy": "StratifiedGroupKFold (5-fold outer 80/20 on template_group_id; 4-fold inner dev CV)",
+    "preprocessing": "app.services.sms_preprocessor.normalize_sms_text"
+  },
+  "dataset_provenance": {
+    "positive_class": {
+      "source": "IMC 2025 Smishing Dataset (Indian-origin English candidates)",
+      "citation": "Agarwal et al., IMC 2025 (CC BY 4.0)",
+      "included_categories": [
+        "banking",
+        "telecom",
+        "government",
+        "delivery",
+        "others"
+      ],
+      "excluded_categories": [
+        "spam",
+        "wrong number",
+        "conflicting multi-categories"
+      ]
+    },
+    "negative_class": {
+      "source": "UCI SMS Spam Collection v.1 (ham messages only)",
+      "citation": "Almeida & Hidalgo, 2011",
+      "excluded_labels": [
+        "spam"
+      ]
+    }
+  },
+  "class_distribution": {
+    "total_corpus": 6727,
+    "dev_split": {
+      "total": 5381,
+      "scam_positive": 1770,
+      "benign_negative": 3611,
+      "by_source": {
+        "imc25_india_english": 1770,
+        "uci_sms_ham": 3611
+      },
+      "by_category": {
+        "telecom": 205,
+        "banking": 1198,
+        "others": 301,
+        "delivery": 11,
+        "government": 55,
+        "ham": 3611
+      }
+    },
+    "internal_test_split": {
+      "total": 1346,
+      "scam_positive": 443,
+      "benign_negative": 903,
+      "by_source": {
+        "imc25_india_english": 443,
+        "uci_sms_ham": 903
+      },
+      "by_category": {
+        "banking": 321,
+        "others": 62,
+        "telecom": 51,
+        "delivery": 4,
+        "government": 5,
+        "ham": 903
+      }
+    }
+  },
+  "preparation_summary": {
+    "sources": {
+      "imc25_candidates": "/home/d/community-eval-private/sources/IMC25_india_english_candidates.csv",
+      "uci_smsspamcollection": "/home/d/community-eval-private/sources/uci_extracted/SMSSpamCollection"
+    },
+    "imc25": {
+      "total_rows": 2299,
+      "accepted": 2213,
+      "excluded_total": 86,
+      "excluded_reasons": {
+        "ambiguous_category_spam": 47,
+        "conflicting_source_categories": 10,
+        "empty_or_too_short": 3,
+        "duplicate_normalized_text": 25,
+        "ambiguous_category_wrong_number": 1
+      },
+      "accepted_by_category": {
+        "telecom": 256,
+        "banking": 1519,
+        "others": 363,
+        "delivery": 15,
+        "government": 60
+      },
+      "pii_redactions": {
+        "phone": 7
+      }
+    },
+    "uci": {
+      "total_rows": 5574,
+      "accepted": 4514,
+      "excluded_total": 1060,
+      "excluded_reasons": {
+        "excluded_uci_spam": 747,
+        "duplicate_normalized_text": 308,
+        "empty_or_too_short": 5
+      },
+      "pii_redactions": {
+        "email": 1
+      }
+    },
+    "deduplication": {
+      "within_imc_duplicates": 25,
+      "within_uci_duplicates": 308,
+      "cross_dataset_overlaps_removed": 0,
+      "near_duplicate_clusters": 279
+    },
+    "final_corpus": {
+      "total_records": 6727,
+      "positive_scam_count": 2213,
+      "negative_benign_count": 4514,
+      "unique_template_groups": 5827
+    },
+    "privacy_note": "No raw SMS contents are logged or committed to Git; prepared files remain outside the repository."
+  },
+  "dev_cv_selection": [
+    {
+      "C": 0.5,
+      "mean_dev_cv_f1": 0.9767,
+      "mean_dev_cv_fpr": 0.0019
+    },
+    {
+      "C": 1.0,
+      "mean_dev_cv_f1": 0.9784,
+      "mean_dev_cv_fpr": 0.0022
+    },
+    {
+      "C": 2.0,
+      "mean_dev_cv_f1": 0.9796,
+      "mean_dev_cv_fpr": 0.0025
+    },
+    {
+      "C": 4.0,
+      "mean_dev_cv_f1": 0.9808,
+      "mean_dev_cv_fpr": 0.0025
+    }
+  ],
+  "internal_test_metrics": {
+    "accuracy": 0.9896,
+    "precision": 1.0,
+    "recall": 0.9684,
+    "f1_score": 0.9839,
+    "confusion_matrix": {
+      "TN": 903,
+      "FP": 0,
+      "FN": 14,
+      "TP": 429
+    },
+    "false_positive_rate": 0.0,
+    "false_negative_rate": 0.0316,
+    "classification_report": {
+      "benign": {
+        "precision": 0.9847328244274809,
+        "recall": 1.0,
+        "f1-score": 0.9923076923076923,
+        "support": 903.0
+      },
+      "scam": {
+        "precision": 1.0,
+        "recall": 0.9683972911963883,
+        "f1-score": 0.9839449541284404,
+        "support": 443.0
+      },
+      "accuracy": 0.9895988112927192,
+      "macro avg": {
+        "precision": 0.9923664122137404,
+        "recall": 0.9841986455981941,
+        "f1-score": 0.9881263232180664,
+        "support": 1346.0
+      },
+      "weighted avg": {
+        "precision": 0.9897576080668762,
+        "recall": 0.9895988112927192,
+        "f1-score": 0.9895553200837631,
+        "support": 1346.0
+      }
+    }
+  },
+  "feature_diagnostics": {
+    "top_scam_word_features": [
+      {
+        "feature": "your",
+        "weight": 3.7006
+      },
+      {
+        "feature": "rs",
+        "weight": 2.4919
+      },
+      {
+        "feature": "activate",
+        "weight": 2.4139
+      },
+      {
+        "feature": "urltoken",
+        "weight": 2.3938
+      },
+      {
+        "feature": "dear",
+        "weight": 2.3633
+      },
+      {
+        "feature": "share",
+        "weight": 2.3522
+      },
+      {
+        "feature": "name",
+        "weight": 2.1302
+      },
+      {
+        "feature": "phonetoken",
+        "weight": 1.9575
+      },
+      {
+        "feature": "upiact",
+        "weight": 1.826
+      },
+      {
+        "feature": "sbi",
+        "weight": 1.8241
+      },
+      {
+        "feature": "card",
+        "weight": 1.6849
+      },
+      {
+        "feature": "paytm",
+        "weight": 1.6512
+      }
+    ],
+    "top_benign_word_features": [
+      {
+        "feature": "that",
+        "weight": -1.5519
+      },
+      {
+        "feature": "my",
+        "weight": -1.4448
+      },
+      {
+        "feature": "what",
+        "weight": -1.2908
+      },
+      {
+        "feature": "ur",
+        "weight": -1.2751
+      },
+      {
+        "feature": "but",
+        "weight": -1.1732
+      },
+      {
+        "feature": "how",
+        "weight": -1.0907
+      },
+      {
+        "feature": "da",
+        "weight": -1.0702
+      },
+      {
+        "feature": "do",
+        "weight": -1.0131
+      },
+      {
+        "feature": "got",
+        "weight": -0.9685
+      },
+      {
+        "feature": "just",
+        "weight": -0.9558
+      },
+      {
+        "feature": "come",
+        "weight": -0.938
+      },
+      {
+        "feature": "it",
+        "weight": -0.9127
+      }
+    ]
+  },
+  "evaluation_scope": "internal_source_dataset_development_only",
+  "evaluation_disclaimer": "These metrics measure performance on an internal template-grouped split of the IMC25 (Indian-English smishing) and UCI (SMS ham) source corpora. Because positive and negative classes originate from separate source datasets and have not yet undergone independent two-annotator held-out Indian evaluation (300+ messages), these scores do not claim real-world generalization across all Indian SMS traffic."
+}

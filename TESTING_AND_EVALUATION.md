@@ -9,7 +9,7 @@ source .venv/bin/activate
 pytest -v
 ```
 
-Test modules (`95` automated tests total):
+Test modules (`102` automated tests total):
 - `tests/test_phase1_app.py`: App startup, all 7 pages, navigation, `/health`, 404, security headers, zero external CDNs, static assets.
 - `tests/test_phase2_message_analyser.py`: Digital-arrest scams, KYC phishing, ambiguous medium risk, benign bank/UPI/delivery messages, isolated `"OTP"`/`"urgent"` guardrails, adversarial phrasing, validation, and no-log privacy.
 - `tests/test_phase3_url_analyser.py`: IP/hex/octal hosts, subdomains, look-alikes, punycode, shorteners, privacy reduction, mocked Safe Browsing v5 protobuf/JSON responses, mocked RDAP, error/timeout/429 handling, and consent enforcement.
@@ -18,6 +18,7 @@ Test modules (`95` automated tests total):
 - `tests/test_phase6_security_and_integration.py`: Extended security headers, XSS escaping, `429` rate limiting, `413`/`405` handlers, API key non-exposure, query-string log exclusion, RDAP SSRF guard, JS/template safety scans, and WCAG structural checks.
 - `tests/test_phase7_end_to_end.py`: End-to-end 10-step flows, boundary inputs, and evaluation pipeline verification.
 - `tests/test_improvements_qa.py`: Offline PSL extraction (`.com`, `.co.uk`, `.co.nz`, `.com.mx`, `.co.in`, deeply nested subdomains, IDN/punycode, IP/bare-suffix rejection, RDAP multipart-TLD payload checks), zero-width obfuscation & delivery OTP regressions, `score_breakdown` arithmetic, blank `annotation_template.csv`, Cohen's kappa counts, near-duplicate leakage detection, strict `genuine-eval` dataset gating, usability summary gating, and UI polish checks.
+- `tests/test_sms_ml_classifier.py`: Dataset-trained SMS ML model loading & SHA-256 verification, missing/tampered artifact fallback, banking/UPI/delivery/government/benign predictions, Unicode/obfuscation/URL normalization, disagreement policy, `/api/analyze/sms`, and `/message-analyser` SMS integration + no-log/XSS guarantees.
 - `tests/test_uiux_redesign.py`: UI/UX design tokens, responsive breakpoints (`960px`, `900px`, `760px`, `480px`), `prefers-reduced-motion`, zero inline `style=` attributes, zero internal phase jargon in templates, and interactive/accessibility UI hooks.
 
 ## 2. Detection Evaluation Methodology (`evaluation/`)
@@ -51,3 +52,23 @@ Test modules (`95` automated tests total):
   python evaluation/analyze_usability.py --input evaluation/completed_usability.csv --output-json evaluation/usability_summary.json
   ```
 - **Honest status:** Human participant sessions have not been conducted yet; no participant feedback has been fabricated.
+
+## 4. Dataset-Powered SMS ML Classifier (`prepare_sms_training_data.py`, `train_sms_model.py`)
+
+1. **Source Corpora & Label Mapping (Outside Git in `/home/d/community-eval-private/`):**
+   - **Positive Class (`label = 1`, scam):** Screened records from the deduplicated IMC 2025 Indian-English smishing candidates (`2,299` rows -> `2,213` accepted across `banking` `1519`, `others` `363`, `telecom` `256`, `government` `60`, `delivery` `15`). Excluded `86` records: `47` ambiguous `spam`, `1` `wrong number`, `10` conflicting multi-categories, `25` duplicate normalized texts, and `3` empty/too-short rows.
+   - **Negative Class (`label = 0`, benign):** Screened `ham` records from the UCI SMS Spam Collection (`5,574` rows -> `4,514` deduplicated `ham` accepted after excluding `747` UCI `spam`, `307` duplicates, `1` cross-check/too-short cleanup -> final corpus `6,727` records across `5,827` near-duplicate/template groups).
+   - **Shared Normalization (`app/services/sms_preprocessor.py`):** Maps URLs, emails, IPs, phones, and long IDs/numbers consistently (`urltoken`, `emailtoken`, `phonetoken`, `numbertoken`), unescapes HTML entities, and strips non-portable dataset redaction tags (`<DATE_TIME>`, `<NAMED_ENTITY>`, etc.) so corpus tags do not leak as features.
+2. **Model Architecture & Retraining:**
+   - Pipeline: `FeatureUnion` of word TF-IDF `(1, 2)` (`min_df=2`, `max_features=12000`) + character n-gram TF-IDF `char_wb (3, 5)` (`min_df=3`, `max_features=20000`) -> `LogisticRegression(C=4.0, class_weight="balanced", random_state=42)`.
+   - Split & Selection: 5-fold `StratifiedGroupKFold` (`80/20` on `template_group_id` with zero text/group overlap); `C=4.0` selected via 4-fold `StratifiedGroupKFold` inside the `80%` dev split (`5,381` records).
+   - Retraining commands:
+     ```bash
+     source .venv/bin/activate
+     python evaluation/prepare_sms_training_data.py
+     python evaluation/train_sms_model.py
+     ```
+3. **Internal Source-Dataset Development Metrics (Untouched `20%` Test Split: `1,346` rows = `443` scam / `903` benign):**
+   - `Accuracy = 0.9896`, `Precision = 1.0`, `Recall = 0.9684`, `F1-score = 0.9839`
+   - Confusion Matrix: `TN = 903`, `FP = 0`, `FN = 14`, `TP = 429` | `FPR = 0.0`, `FNR = 0.0316`
+   - **Academic Caveat:** These are **internal source-dataset development metrics** across two distinct corpora (Indian smishing reports vs. UCI conversational `ham`), **not** independent real-world Indian SMS generalization metrics. Training labels were not independently re-annotated by two human annotators, and the separate **300+ genuine held-out academic evaluation remains PENDING**.

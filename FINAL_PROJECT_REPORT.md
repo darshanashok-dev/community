@@ -105,8 +105,8 @@ flowchart TD
 ## 8. Technology Stack
 
 - **Frontend:** HTML5, CSS3, Vanilla JavaScript (zero external CDNs, fonts, or JS frameworks)
-- **Backend:** Python 3.14, Flask 3.1.3, python-dotenv 1.2.4, Requests 2.34.2, publicsuffix2 2.20191221 (offline Mozilla Public Suffix List)
-- **Storage:** SQLite (`app/database/content.db`) + JSON (`app/database/*.json`) for static content only
+- **Backend:** Python 3.14, Flask 3.1.3, scikit-learn 1.9.1, joblib 1.6.0, python-dotenv 1.2.4, Requests 2.34.2, publicsuffix2 2.20191221 (offline Mozilla Public Suffix List)
+- **Storage & ML Artifacts:** SQLite (`app/database/content.db`) + JSON (`app/database/*.json`) for static content only; SHA-256-verified SMS classifier (`app/models/sms_scam_model.joblib` + `sms_scam_model_metadata.json`)
 - **Testing & Evaluation:** pytest 9.2.0, custom Python evaluation/splitting scripts (`evaluation/`)
 - **External APIs (Opt-In Only):** Google Safe Browsing API v5 (`hashes:search`), ICANN RDAP (`rdap.org`)
 
@@ -132,6 +132,8 @@ flowchart LR
 ## 10. Message Analysis Engine
 
 The engine (`app/services/message_analyser.py`, `app/database/message_rules.json`) normalizes whitespace in memory, checks channel (`sms`, `whatsapp`, `email`) and size caps (`<= 5000` chars), evaluates 13 weighted indicator rules (impersonation, arrest threats, legal intimidation, secrecy, video-call pressure, safe-account demands, payment demands, OTP/password requests, sensitive info/remote access, strong urgency, mild urgency, isolated OTP, link/contact), applies contextual combination bonuses (`combo_digital_arrest`, `combo_credential_phishing`, `combo_unofficial_channel_coercion`), and subtracts benign-context offsets (`benign_protective_otp`, `benign_bank_upi_receipt`, `benign_delivery_update`) when coercive signals are absent.
+
+For SMS submissions (`channel == "sms"` on `/message-analyser` and `POST /api/analyze/sms`), `app/services/sms_ml_classifier.py` runs a pre-trained scikit-learn pipeline (`word` 1–2 TF-IDF + `char_wb` 3–5 TF-IDF + balanced `LogisticRegression`, loaded after SHA-256 verification) alongside the rule engine using consistent normalization (`app/services/sms_preprocessor.py`). The two outputs are displayed separately without averaging scores and combined via a transparent policy into **High risk**, **Suspicious** (including ML-positive / rule-negative disagreements), or **No high-risk indicators detected**.
 
 ```mermaid
 flowchart TD
@@ -212,7 +214,7 @@ Detailed in [PRIVACY_AND_SECURITY.md](PRIVACY_AND_SECURITY.md) and [SECURITY_AUD
 
 ## 17. Testing Methodology
 
-- Automated pytest suite (`95` passing tests, zero warnings across `tests/test_phase1_app.py` through `tests/test_phase7_end_to_end.py`, `tests/test_improvements_qa.py`, and `tests/test_uiux_redesign.py`) covering unit logic, routes, false-positive edge cases, offline PSL extraction, mocked Safe Browsing protobuf/JSON and RDAP error paths, privacy/logging guarantees, XSS escaping, rate limiting, UI/UX design-system/CSP rules, and end-to-end flows, alongside headless Chromium CDP verification across `1440×900`, `1920×1080`, `768×1024`, `390×844`, and `360×800` viewports (zero console/network errors and zero horizontal overflow).
+- Automated pytest suite (`102` passing tests, zero warnings across `tests/test_phase1_app.py` through `tests/test_phase7_end_to_end.py`, `tests/test_improvements_qa.py`, `tests/test_sms_ml_classifier.py`, and `tests/test_uiux_redesign.py`) covering unit logic, routes, false-positive edge cases, SMS ML classification & disagreement policy, offline PSL extraction, mocked Safe Browsing protobuf/JSON and RDAP error paths, privacy/logging guarantees, XSS escaping, rate limiting, UI/UX design-system/CSP rules, and end-to-end flows, alongside headless Chromium CDP verification across `1440×900`, `1920×1080`, `768×1024`, `390×844`, and `360×800` viewports (zero console/network errors and zero horizontal overflow).
 - Evaluation pipeline (`evaluation/dataset_validator.py`, `evaluation/split_dataset.py`, `evaluation/evaluate_detection.py`) enforcing blank header-only `annotation_template.csv` with explicit provenance (`genuine_eval` vs `synthetic_dev`), two-annotator labelling, Cohen's kappa (`annotated_count`, `agreement_count`, `disagreement_count`, `missing_annotation_count`), template-grouped & near-duplicate-checked 70/30 splitting, frozen rules SHA-256 verification, and comparison against a keyword-only baseline.
 - Dependency security audit (`.venv/bin/pip-audit --strict` on `2026-11-27`): `No known vulnerabilities found`.
 
@@ -220,7 +222,10 @@ Detailed in [PRIVACY_AND_SECURITY.md](PRIVACY_AND_SECURITY.md) and [SECURITY_AUD
 
 ## 18. Actual Detection Evaluation Results
 
-- **Genuine 300+ Held-Out Dataset Evaluation:** **PENDING — Genuine dataset evaluation not yet conducted.** (Requires external collection, redaction, and independent two-annotator labelling of 300+ genuine de-identified messages including 100+ genuine benign bank/UPI/delivery notifications.)
+- **Genuine 300+ Held-Out Dataset Evaluation:** **PENDING — Genuine two-annotator held-out dataset evaluation not yet conducted.** (Requires external collection, redaction, and independent two-annotator labelling of 300+ genuine de-identified messages including 100+ genuine benign bank/UPI/delivery notifications.)
+- **Dataset-Trained SMS ML Classifier Internal Development Evaluation (`evaluation/prepare_sms_training_data.py` + `evaluation/train_sms_model.py`, `6,727` screened records = `2,213` IMC25 Indian-English smishing + `4,514` deduplicated UCI SMS `ham`, template-grouped 80/20 `StratifiedGroupKFold`):**
+  - Untouched 20% internal test split (`1,346` messages: `443` scam, `903` benign): `Accuracy=0.9896`, `Precision=1.0`, `Recall=0.9684`, `F1=0.9839`, `TN=903, FP=0, FN=14, TP=429`, `FPR=0.0`, `FNR=0.0316`.
+  - *Honest scope caveat:* These are **internal source-dataset development metrics** across separate source corpora (IMC25 smishing vs. UCI conversational `ham`), not independently human-verified labels and not generalizable across all real-world Indian transactional SMS traffic.
 - **Synthetic Development Smoke Verification (`evaluation/synthetic_smoke_samples.csv`, `--mode synthetic-smoke`, 24 `synthetic_dev` messages only — blocked from `genuine-eval` and not a substitute for the 300+ genuine dataset):**
   - Frozen rules SHA-256: `a74d118faa722a13c2365d83808073a4f365b30883d79bd7499554be3d6e11b1`
   - **Contextual Rule Engine (`threshold=31`):** `TP=12, FP=0, TN=12, FN=0` | Precision `1.0` | Recall `1.0` | F1 `1.0` | Macro-F1 `1.0` | Weighted-F1 `1.0` | FPR `0.0` | FNR `0.0` | Avg response `0.275 ms` (`p95=0.1489 ms`).
@@ -238,7 +243,7 @@ Detailed in [PRIVACY_AND_SECURITY.md](PRIVACY_AND_SECURITY.md) and [SECURITY_AUD
 ## 20. Limitations
 
 1. English-only prototype; regional Indian languages (Hindi, Kannada) and code-mixed messages are future work.
-2. Rule-based scoring (`0–100`) is advisory, not a calibrated probability, and may miss novel phishing phrasing.
+2. Rule-based scoring (`0–100`) and SMS ML probabilities are advisory indicators, not calibrated real-world probabilities; the ML model was trained across IMC25 smishing and UCI conversational `ham` (without Indian bank/UPI `ham`), so legitimate Indian transactional alerts can trigger ML-positive cautionary (`Suspicious`) disagreements.
 3. Shortened URLs are never expanded and remain `"Destination not verified"`.
 4. Live Google Safe Browsing v5 lookups require a valid non-commercial `SAFE_BROWSING_API_KEY` and network access; unavailable feeds are reported as `"Reputation information unavailable"`.
 5. No APK binary scanning, live call intervention, or WhatsApp integration.

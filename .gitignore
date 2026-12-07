@@ -29,3 +29,12 @@ logs/
 *.log
 tmp/
 app/database/content.db
+
+# Private evaluation data, prepared SMS training intermediates & local outputs
+evaluation/private*/
+evaluation/prepared*/
+evaluation/splits/
+evaluation/final_test_metrics.*
+evaluation/usability_summary.json
+*.raw.csv
+app/models/*.tmp

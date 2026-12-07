@@ -17,8 +17,8 @@ The platform helps the general public:
 ## Technology Stack
 
 - **Frontend:** HTML5, CSS3, Vanilla JavaScript (no external CDNs or UI frameworks)
-- **Backend:** Python 3.10+ (tested on 3.14), Flask 3.1.3, python-dotenv 1.2.4, Requests 2.34.2, publicsuffix2 2.20191221 (offline PSL)
-- **Static Storage:** SQLite (`app/database/content.db`, generated on startup) and JSON (`app/database/*.json`) for rules, lessons, permissions, and quiz questions only
+- **Backend:** Python 3.10+ (tested on 3.14), Flask 3.1.3, scikit-learn 1.9.1, joblib 1.6.0, python-dotenv 1.2.4, Requests 2.34.2, publicsuffix2 2.20191221 (offline PSL)
+- **Static Storage & Pre-Trained ML Artifact:** SQLite (`app/database/content.db`), JSON (`app/database/*.json`), and SHA-256-verified SMS classifier (`app/models/sms_scam_model.joblib`) — zero user message storage
 - **External Integrations (Opt-In Only):** Google Safe Browsing API v5 (`hashes:search`), ICANN RDAP (`rdap.org`)
 
 ## Repository Structure
@@ -35,6 +35,9 @@ project/
 │   │   ├── learning_content.json
 │   │   ├── message_rules.json
 │   │   └── url_rules.json
+│   ├── models/
+│   │   ├── sms_scam_model.joblib
+│   │   └── sms_scam_model_metadata.json
 │   ├── routes/
 │   │   ├── __init__.py
 │   │   ├── analyzer.py
@@ -46,6 +49,8 @@ project/
 │   │   ├── message_analyser.py
 │   │   ├── rate_limiter.py
 │   │   ├── reputation_client.py
+│   │   ├── sms_ml_classifier.py
+│   │   ├── sms_preprocessor.py
 │   │   └── url_analyser.py
 │   ├── static/
 │   │   ├── css/styles.css
@@ -59,11 +64,13 @@ project/
 │   ├── annotation_template.csv
 │   ├── dataset_validator.py
 │   ├── evaluate_detection.py
+│   ├── prepare_sms_training_data.py
 │   ├── split_dataset.py
 │   ├── synthetic_smoke_samples.csv
+│   ├── train_sms_model.py
 │   └── usability_questionnaire_template.csv
 ├── references/README.md
-├── tests/ (test_phase1_app.py .. test_phase7_end_to_end.py, test_improvements_qa.py, test_uiux_redesign.py)
+├── tests/ (test_phase1_app.py .. test_phase7_end_to_end.py, test_improvements_qa.py, test_sms_ml_classifier.py, test_uiux_redesign.py)
 ├── config.py
 ├── requirements.txt
 ├── .env.example
@@ -118,8 +125,12 @@ python evaluation/evaluate_detection.py --input evaluation/synthetic_smoke_sampl
 
 ## Verification & Evaluation Status
 
-- **Automated Tests:** `95 passed` (`pytest -v`, zero warnings), plus headless Chromium CDP verification across 5 viewports (`1440x900`, `1920x1080`, `768x1024`, `390x844`, `360x800`) and all interactive flows with zero console/network errors or horizontal overflow.
+- **Automated Tests:** `102 passed` (`pytest -v`, zero warnings), plus headless Chromium CDP verification across 5 viewports (`1440x900`, `1920x1080`, `768x1024`, `390x844`, `360x800`) and SMS hybrid UI flows with zero console/network errors or horizontal overflow.
+- **SMS ML Model (`app/models/sms_scam_model.joblib`):** Trained with `evaluation/prepare_sms_training_data.py` + `evaluation/train_sms_model.py` (`6,727` screened records: `2,213` IMC25 Indian-English smishing vs. `4,514` deduplicated UCI SMS `ham`; `1,346` untouched internal test split `Accuracy=0.9896`, `F1=0.9839`, `Precision=1.0`, `Recall=0.9684`, `FPR=0.0`). These are internal source-dataset development metrics only; the independent 300+ genuine held-out academic evaluation has **not** been completed.
 - **Dependency Check:** `pip check` clean (`No broken requirements found.`); online `.venv/bin/pip-audit --strict` on `2026-11-27` clean (`No known vulnerabilities found`).
+- **Retraining the SMS ML Model (requires external source files in `/home/d/community-eval-private/sources`):**
+  1. `python evaluation/prepare_sms_training_data.py`
+  2. `python evaluation/train_sms_model.py`
 - **Pending Human Academic Steps:**
   1. Optional live Google Safe Browsing v5 test after adding `SAFE_BROWSING_API_KEY` to `.env`.
   2. Collecting, redacting, and independently annotating (two annotators) 300+ genuine messages (including 100+ genuine bank/UPI/delivery notifications) using [evaluation/annotation_template.csv](evaluation/annotation_template.csv), then running the frozen held-out evaluation.
@@ -139,8 +150,9 @@ python evaluation/evaluate_detection.py --input evaluation/synthetic_smoke_sampl
 
 ## Known Limitations
 
-- English is the only supported language; Hindi, Kannada, and code-mixed scam wording may not match rules.
-- Novel phishing wording can score `0–30`; `"No known red flags"` never proves safety.
+- English is the only supported language; Hindi, Kannada, and code-mixed scam wording may not match rules or the English SMS ML model.
+- Novel phishing wording can score `0–30`; `"No known red flags"` or `"No high-risk indicators detected"` never proves safety.
+- The SMS ML model was trained across two separate corpora (IMC25 smishing vs. UCI conversational `ham`), so legitimate Indian bank/UPI alerts may trigger an ML-positive disagreement (`Suspicious`) and training labels are not independently human-verified.
 - Shortened URLs are never expanded and remain labelled `"Destination not verified"`.
 - Google Safe Browsing v5 requires a non-commercial API key and external network access; missing or unavailable services display `"Reputation information unavailable"`.
-- Formal evaluation on 300+ genuine de-identified messages and a 20–30 participant usability study remain pending human execution.
+- Formal evaluation on 300+ genuine two-annotator labelled messages and a 20–30 participant usability study remain pending human execution.
