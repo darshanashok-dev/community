@@ -38,3 +38,8 @@ Once 20–30 real consent-confirmed responses are recorded, summarize them anony
 ```bash
 python evaluation/analyze_usability.py --input evaluation/completed_usability.csv --output-json evaluation/usability_summary.json
 ```
+
+### Validation & Missing-Value Handling (`analyze_usability.py`)
+- Placeholder rows (`P01_TEMPLATE`) and blank `participant_code` rows are excluded automatically; if zero genuine rows exist, summarization is blocked.
+- Every included participant must have `consent_confirmed = yes` and integer Likert ratings (`1`–`5`) for all 7 rating columns; missing or out-of-range Likert values raise a validation error rather than silently distorting averages.
+- Optional qualitative `anonymous_observations` may be left blank and are counted separately (`observation_count`).

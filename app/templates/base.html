@@ -29,6 +29,7 @@
         aria-controls="primary-navigation"
         aria-label="Toggle navigation menu"
       >
+        <span class="nav-toggle__icon" aria-hidden="true"></span>
         <span class="nav-toggle__label">Menu</span>
       </button>
 
@@ -67,10 +68,11 @@
 
   <footer class="site-footer">
     <div class="container site-footer__inner">
-      <div class="site-footer__col">
+      <div class="site-footer__col site-footer__col--primary">
+        <span class="site-footer__eyebrow">Academic Community Project</span>
         <h2 class="site-footer__heading">{{ project_title }}</h2>
         <p class="site-footer__text">
-          Academic community project designed to explain phishing signs, digital-arrest coercion,
+          Designed to explain phishing signs, digital-arrest coercion,
           suspicious URL structures, and sensitive Android permissions in plain language.
         </p>
         <p class="site-footer__advisory">
@@ -80,18 +82,27 @@
       </div>
       <div class="site-footer__col">
         <h2 class="site-footer__heading">Privacy Commitments</h2>
-        <ul class="site-footer__list">
+        <ul class="site-footer__list site-footer__list--checks">
           <li>Submitted messages are processed transiently in memory only.</li>
           <li>URLs are inspected as text and are never opened or fetched.</li>
           <li>No user accounts, phone numbers, or personal details are collected.</li>
         </ul>
       </div>
-      <div class="site-footer__col">
+      <div class="site-footer__col site-footer__col--helplines">
         <h2 class="site-footer__heading">Official India Helplines</h2>
-        <ul class="site-footer__list">
-          <li>Financial Cyber Fraud Helpline: <strong>1930</strong></li>
-          <li>National Cybercrime Portal: <strong>cybercrime.gov.in</strong></li>
-          <li>CERT-In Advisories: <strong>cert-in.org.in</strong></li>
+        <ul class="site-footer__helplines">
+          <li>
+            <span class="helpline-chip">1930</span>
+            <span>24/7 Financial Cyber Fraud Helpline</span>
+          </li>
+          <li>
+            <span class="helpline-chip mono-text">cybercrime.gov.in</span>
+            <span>National Cybercrime Reporting Portal</span>
+          </li>
+          <li>
+            <span class="helpline-chip mono-text">cert-in.org.in</span>
+            <span>CERT-In Scam Advisories</span>
+          </li>
         </ul>
       </div>
     </div>

@@ -38,3 +38,17 @@ Before entering any row into [annotation_template.csv](annotation_template.csv),
    ```bash
    python evaluation/evaluate_detection.py --input evaluation/synthetic_smoke_samples.csv --mode synthetic-smoke --threshold 31
    ```
+
+## 4. Results Reporting Template (Fill Only After Real Held-Out Run)
+
+| Metric | Contextual Rule Engine (`threshold=31`) | Keyword-Only Baseline |
+| :--- | :---: | :---: |
+| Dataset Origin & Split | `genuine_eval` (`test.csv`, N = [PENDING]) | `genuine_eval` (`test.csv`, N = [PENDING]) |
+| Benign Transactional Count (Full Set) | [PENDING >= 100] | [PENDING >= 100] |
+| Inter-Annotator Cohen's Kappa | [PENDING] | — |
+| Rules SHA-256 Digest | [PENDING] | — |
+| Confusion Matrix (`TP / FP / TN / FN`) | [PENDING] | [PENDING] |
+| Precision / Recall / F1-Score | [PENDING] | [PENDING] |
+| Macro-F1 / Weighted-F1 | [PENDING] | [PENDING] |
+| False Positive Rate (FPR) / FNR | [PENDING] | [PENDING] |
+| Avg / p95 Response Time (ms) | [PENDING] | [PENDING] |

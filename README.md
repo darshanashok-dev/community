@@ -63,7 +63,7 @@ project/
 │   ├── synthetic_smoke_samples.csv
 │   └── usability_questionnaire_template.csv
 ├── references/README.md
-├── tests/ (test_phase1_app.py .. test_phase7_end_to_end.py, test_improvements_qa.py)
+├── tests/ (test_phase1_app.py .. test_phase7_end_to_end.py, test_improvements_qa.py, test_uiux_redesign.py)
 ├── config.py
 ├── requirements.txt
 ├── .env.example
@@ -76,6 +76,7 @@ project/
 ├── PROJECT_ARCHITECTURE.md
 ├── SECURITY_AUDIT_PHASE6.md
 ├── TESTING_AND_EVALUATION.md
+├── UI_UX_AUDIT_PHASE1.md
 └── community_project_ppt_updated.pptx
 ```
 
@@ -117,7 +118,7 @@ python evaluation/evaluate_detection.py --input evaluation/synthetic_smoke_sampl
 
 ## Verification & Evaluation Status
 
-- **Automated Tests:** `90 passed` (`pytest -v`, zero warnings), plus Playwright Chromium verification of all 10 demonstration steps across mobile (`390x844`), tablet (`768x1024`), and desktop (`1366x768`) viewports with zero console errors or horizontal overflow.
+- **Automated Tests:** `95 passed` (`pytest -v`, zero warnings), plus headless Chromium CDP verification across 5 viewports (`1440x900`, `1920x1080`, `768x1024`, `390x844`, `360x800`) and all interactive flows with zero console/network errors or horizontal overflow.
 - **Dependency Check:** `pip check` clean (`No broken requirements found.`); online `.venv/bin/pip-audit --strict` on `2026-11-27` clean (`No known vulnerabilities found`).
 - **Pending Human Academic Steps:**
   1. Optional live Google Safe Browsing v5 test after adding `SAFE_BROWSING_API_KEY` to `.env`.
@@ -132,6 +133,7 @@ python evaluation/evaluate_detection.py --input evaluation/synthetic_smoke_sampl
 - [TESTING_AND_EVALUATION.md](TESTING_AND_EVALUATION.md) — Automated test suite, dataset protocol, and synthetic smoke evaluation results
 - [DEMO_GUIDE.md](DEMO_GUIDE.md) — 10-step academic demonstration script with fictional inputs
 - [SECURITY_AUDIT_PHASE6.md](SECURITY_AUDIT_PHASE6.md) — Phase 6 security, dependency, and accessibility review
+- [UI_UX_AUDIT_PHASE1.md](UI_UX_AUDIT_PHASE1.md) — UI/UX design audit, design system tokens, and responsive verification summary
 - [FINAL_PROJECT_REPORT.md](FINAL_PROJECT_REPORT.md) — Final academic project report (23 sections, diagrams, honest pending markers)
 - [community_project_ppt_updated.pptx](community_project_ppt_updated.pptx) — Updated 22-slide final review & viva presentation
 

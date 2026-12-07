@@ -20,9 +20,19 @@
     return;
   }
 
+  function clearSampleSelection() {
+    sampleButtons.forEach(function (btn) {
+      btn.classList.remove("is-active");
+      btn.setAttribute("aria-pressed", "false");
+    });
+  }
+
+  urlInput.addEventListener("input", clearSampleSelection);
+
   if (clearBtn) {
     clearBtn.addEventListener("click", function () {
       urlInput.value = "";
+      clearSampleSelection();
       urlInput.focus();
     });
   }
@@ -38,10 +48,14 @@
   }
 
   sampleButtons.forEach(function (btn) {
+    btn.setAttribute("aria-pressed", "false");
     btn.addEventListener("click", function () {
       const sampleUrl = btn.getAttribute("data-url");
       if (sampleUrl) {
         urlInput.value = sampleUrl;
+        clearSampleSelection();
+        btn.classList.add("is-active");
+        btn.setAttribute("aria-pressed", "true");
         urlInput.focus();
       }
     });

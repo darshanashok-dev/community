@@ -9,7 +9,7 @@ source .venv/bin/activate
 pytest -v
 ```
 
-Test modules (`90` automated tests total):
+Test modules (`95` automated tests total):
 - `tests/test_phase1_app.py`: App startup, all 7 pages, navigation, `/health`, 404, security headers, zero external CDNs, static assets.
 - `tests/test_phase2_message_analyser.py`: Digital-arrest scams, KYC phishing, ambiguous medium risk, benign bank/UPI/delivery messages, isolated `"OTP"`/`"urgent"` guardrails, adversarial phrasing, validation, and no-log privacy.
 - `tests/test_phase3_url_analyser.py`: IP/hex/octal hosts, subdomains, look-alikes, punycode, shorteners, privacy reduction, mocked Safe Browsing v5 protobuf/JSON responses, mocked RDAP, error/timeout/429 handling, and consent enforcement.
@@ -18,6 +18,7 @@ Test modules (`90` automated tests total):
 - `tests/test_phase6_security_and_integration.py`: Extended security headers, XSS escaping, `429` rate limiting, `413`/`405` handlers, API key non-exposure, query-string log exclusion, RDAP SSRF guard, JS/template safety scans, and WCAG structural checks.
 - `tests/test_phase7_end_to_end.py`: End-to-end 10-step flows, boundary inputs, and evaluation pipeline verification.
 - `tests/test_improvements_qa.py`: Offline PSL extraction (`.com`, `.co.uk`, `.co.nz`, `.com.mx`, `.co.in`, deeply nested subdomains, IDN/punycode, IP/bare-suffix rejection, RDAP multipart-TLD payload checks), zero-width obfuscation & delivery OTP regressions, `score_breakdown` arithmetic, blank `annotation_template.csv`, Cohen's kappa counts, near-duplicate leakage detection, strict `genuine-eval` dataset gating, usability summary gating, and UI polish checks.
+- `tests/test_uiux_redesign.py`: UI/UX design tokens, responsive breakpoints (`960px`, `900px`, `760px`, `480px`), `prefers-reduced-motion`, zero inline `style=` attributes, zero internal phase jargon in templates, and interactive/accessibility UI hooks.
 
 ## 2. Detection Evaluation Methodology (`evaluation/`)
 

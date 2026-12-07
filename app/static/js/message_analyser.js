@@ -25,18 +25,31 @@
 
   const maxLen = Number(textarea.getAttribute("maxlength")) || 5000;
 
+  function clearSampleSelection() {
+    sampleButtons.forEach(function (btn) {
+      btn.classList.remove("is-active");
+      btn.setAttribute("aria-pressed", "false");
+    });
+  }
+
   function updateCount() {
     if (counter) {
-      counter.textContent = textarea.value.length + " / " + maxLen;
+      const len = textarea.value.length;
+      counter.textContent = len + " / " + maxLen;
+      counter.classList.toggle("is-warning", len >= Math.floor(maxLen * 0.9));
     }
   }
 
-  textarea.addEventListener("input", updateCount);
+  textarea.addEventListener("input", function () {
+    clearSampleSelection();
+    updateCount();
+  });
   updateCount();
 
   if (clearBtn) {
     clearBtn.addEventListener("click", function () {
       textarea.value = "";
+      clearSampleSelection();
       updateCount();
       textarea.focus();
     });
@@ -64,6 +77,7 @@
   }
 
   sampleButtons.forEach(function (btn) {
+    btn.setAttribute("aria-pressed", "false");
     btn.addEventListener("click", function () {
       const key = btn.getAttribute("data-sample");
       const channel = btn.getAttribute("data-channel");
@@ -72,6 +86,9 @@
         if (channelSelect && channel) {
           channelSelect.value = channel;
         }
+        clearSampleSelection();
+        btn.classList.add("is-active");
+        btn.setAttribute("aria-pressed", "true");
         updateCount();
         textarea.focus();
       }

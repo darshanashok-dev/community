@@ -27,14 +27,17 @@
           {% set local = analysis.local_analysis %}
           {% set ext = analysis.external_reputation %}
 
-          <section class="result-panel" id="url-analysis-result" aria-labelledby="url-local-heading" aria-live="polite">
+          <section class="result-panel result-panel--{{ local.category.badge_kind }}" id="url-analysis-result" aria-labelledby="url-local-heading" aria-live="polite">
             <div class="result-panel__header">
-              <div>
-                <span class="eyebrow">1. Local Structural Analysis (In-Memory Text Only)</span>
-                <h2 id="url-local-heading" class="result-panel__title">
-                  Local Risk Score: {{ local.score }} / 100 —
-                  <span class="badge badge--{{ local.category.badge_kind }}">{{ local.category.label }}</span>
-                </h2>
+              <div class="result-panel__top">
+                <div>
+                  <span class="eyebrow">1. Local Structural Analysis (In-Memory Text Only)</span>
+                  <h2 id="url-local-heading" class="result-panel__title">
+                    Local Risk Score: {{ local.score }} / 100 —
+                    <span class="badge badge--{{ local.category.badge_kind }}">{{ local.category.label }}</span>
+                  </h2>
+                </div>
+                <a class="btn btn--quiet btn--sm" href="#url-analyser-form">Inspect Another URL</a>
               </div>
               <div class="score-meter" aria-hidden="true">
                 <div class="score-meter__fill score-meter__fill--{{ local.category.badge_kind }}" data-score="{{ local.score }}"></div>
@@ -70,7 +73,7 @@
               {% if local.matched_indicators %}
                 <ul class="indicator-list">
                   {% for item in local.matched_indicators %}
-                    <li class="indicator-item">
+                    <li class="indicator-item indicator-item--caution">
                       <div class="indicator-item__head">
                         <strong class="indicator-item__title">{{ item.title }}</strong>
                         <span class="badge badge--caution">+{{ item.contribution }} pts</span>
@@ -96,16 +99,18 @@
             </div>
           </section>
 
-          <section class="result-panel" id="external-reputation-result" aria-labelledby="url-external-heading">
-            <div>
-              <span class="eyebrow">2. External Reputation &amp; Domain Context (Separate from Local Score)</span>
-              <h2 id="url-external-heading" class="result-panel__title">
-                {% if ext.consent_granted %}
-                  Opt-In External Check Results
-                {% else %}
-                  External Checks Not Run (No Consent Given)
-                {% endif %}
-              </h2>
+          <section class="result-panel result-panel--external" id="external-reputation-result" aria-labelledby="url-external-heading">
+            <div class="result-panel__top">
+              <div>
+                <span class="eyebrow">2. External Reputation &amp; Domain Context (Separate from Local Score)</span>
+                <h2 id="url-external-heading" class="result-panel__title">
+                  {% if ext.consent_granted %}
+                    Opt-In External Check Results
+                  {% else %}
+                    External Checks Not Run (No Consent Given)
+                  {% endif %}
+                </h2>
+              </div>
             </div>
 
             {% if not ext.consent_granted %}
@@ -190,6 +195,10 @@
         {% endif %}
 
         <form class="panel-form" method="post" action="{{ url_for('analyzer.url_analyser') }}" id="url-analyser-form" novalidate>
+          <div class="panel-form__header">
+            <h2 class="panel-form__title">Inspect a Link Safely</h2>
+            <p class="panel-form__subtitle">Paste any HTTP or HTTPS URL to inspect its structure without opening or fetching it.</p>
+          </div>
           <div class="form-group">
             <label class="form-label" for="url-input">
               HTTP or HTTPS URL to Inspect as Text (maximum {{ max_url_length }} characters)

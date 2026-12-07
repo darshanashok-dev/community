@@ -15,25 +15,32 @@
         </p>
         <div class="hero__actions">
           <a class="btn btn--primary" href="{{ url_for('analyzer.message_analyser') }}">Explore Message Analyser</a>
-          <a class="btn btn--secondary" href="{{ url_for('main.digital_arrest') }}">Recognise Digital Arrest</a>
-          <a class="btn btn--quiet" href="{{ url_for('main.after_scam') }}">After-Scam Help</a>
+          <a class="btn btn--secondary" href="{{ url_for('analyzer.url_analyser') }}">Inspect a Suspicious Link</a>
+          <a class="btn btn--quiet" href="{{ url_for('main.digital_arrest') }}">Recognise Digital Arrest</a>
         </div>
       </div>
 
       <aside class="hero__panel" aria-label="Core safety principles">
-        <h2 class="hero__panel-title">How this platform protects your privacy</h2>
-        <ul class="checklist-summary">
+        <div class="hero__panel-head">
+          <span class="badge badge--calm">Privacy-First Design</span>
+          <h2 class="hero__panel-title">How this platform protects your privacy</h2>
+        </div>
+        <ul class="privacy-pillars">
           <li>
-            <strong>In-memory message checks:</strong> Pasted texts are never saved to a database or shared with third-party services.
+            <strong>In-memory message checks</strong>
+            <span>Pasted texts are never saved to a database or shared with third-party services.</span>
           </li>
           <li>
-            <strong>No link visiting:</strong> Submitted URLs are examined strictly as text—never opened, followed, or fetched.
+            <strong>No link visiting</strong>
+            <span>Submitted URLs are examined strictly as text—never opened, followed, or fetched.</span>
           </li>
           <li>
-            <strong>Advisory, not absolute:</strong> "No known red flags" never guarantees a message, caller, or link is safe.
+            <strong>Advisory, not absolute</strong>
+            <span>"No known red flags" never guarantees a message, caller, or link is safe.</span>
           </li>
           <li>
-            <strong>Calm, non-blaming support:</strong> If you suspect a scam, you are not to blame. Clear recovery steps are always one click away.
+            <strong>Calm, non-blaming support</strong>
+            <span>If you suspect a scam, you are not to blame. Clear recovery steps are always one click away.</span>
           </li>
         </ul>
       </aside>
@@ -43,6 +50,7 @@
   <section class="section" aria-labelledby="threats-heading">
     <div class="container">
       <div class="section__header">
+        <span class="eyebrow">Threat Landscape</span>
         <h2 id="threats-heading" class="section__title">Common Threats Covered</h2>
         <p class="section__subtitle">
           Understand the tactics behind everyday phishing messages, impersonation calls, deceptive web links, and sensitive mobile permissions.
@@ -55,7 +63,8 @@
           description="Attackers imitate banks, delivery services, or utilities via SMS, WhatsApp, and email to create artificial urgency and capture OTPs, PINs, or payments.",
           href=url_for('analyzer.message_analyser'),
           link_label="Open Message Analyser",
-          tag="Text Analysis"
+          tag="Text Analysis",
+          variant="threat"
         ) }}
 
         {{ feature_card(
@@ -63,7 +72,8 @@
           description="Impersonators posing as police, CBI, customs, or telecom officials threaten arrest over video calls, demand secrecy, and pressure victims into 'safe-account' transfers.",
           href=url_for('main.digital_arrest'),
           link_label="Read Digital-Arrest Guide",
-          tag="Core Awareness"
+          tag="Core Awareness",
+          variant="threat"
         ) }}
 
         {{ feature_card(
@@ -71,7 +81,8 @@
           description="Fraudulent links hide behind look-alike spellings, misleading subdomains, IP addresses, punycode characters, or unverified link shorteners.",
           href=url_for('analyzer.url_analyser'),
           link_label="Open URL Analyser",
-          tag="Link Inspection"
+          tag="Link Inspection",
+          variant="threat"
         ) }}
 
         {{ feature_card(
@@ -79,7 +90,8 @@
           description="Certain Android settings—such as Accessibility, Notification access, Overlay display, and Install unknown apps—can be abused if granted to untrusted apps.",
           href=url_for('main.android_guide'),
           link_label="Review Android Permissions",
-          tag="Guidance Only"
+          tag="Guidance Only",
+          variant="threat"
         ) }}
       </div>
     </div>
@@ -88,9 +100,10 @@
   <section class="section section--tinted" aria-labelledby="modules-heading">
     <div class="container">
       <div class="section__header">
+        <span class="eyebrow">How It Helps</span>
         <h2 id="modules-heading" class="section__title">Platform Modules</h2>
         <p class="section__subtitle">
-          Every module focuses on clear explanations rather than opaque labels.
+          Every module focuses on transparent, plain-language explanations rather than opaque labels.
         </p>
       </div>
 
@@ -99,21 +112,30 @@
           title="Explainable Scoring (0–100)",
           description="Contextual rules evaluate combinations of impersonation, urgency, threats, secrecy, and payment demands—reducing false alarms on genuine bank or delivery alerts.",
           href=url_for('analyzer.message_analyser'),
-          link_label="View Scoring Structure"
+          link_label="View Scoring Structure",
+          tag="Transparent Rules",
+          variant="module",
+          step_num="01"
         ) }}
 
         {{ feature_card(
           title="Lessons, Scenarios & Reporting",
           description="Short, practical lessons, interactive quizzes, and verified official reporting links including 1930, cybercrime.gov.in, and CERT-In.",
           href=url_for('main.learning'),
-          link_label="Explore Lessons & Reporting"
+          link_label="Explore Lessons & Reporting",
+          tag="Interactive Quiz",
+          variant="module",
+          step_num="02"
         ) }}
 
         {{ feature_card(
           title="Ordered After-Scam Recovery",
           description="Step-by-step guidance on reporting financial fraud via 1930, alerting your bank, and preserving chat and transaction evidence calmly.",
           href=url_for('main.after_scam'),
-          link_label="View Recovery Steps"
+          link_label="View Recovery Steps",
+          tag="Recovery Guide",
+          variant="module",
+          step_num="03"
         ) }}
       </div>
     </div>
@@ -121,14 +143,33 @@
 
   <section class="section" aria-labelledby="scope-heading">
     <div class="container">
-      {{ privacy_notice(
-        title="Scope & Safety Boundaries",
-        items=[
-          "This platform provides educational indicators only; scores are weighted rule matches, not calibrated probabilities.",
-          "It does not scan or classify APK files, monitor live phone calls, or read your WhatsApp chats.",
-          "External URL reputation checks (added in Phase 3) will only run with your explicit opt-in using privacy-reduced indicators."
-        ]
-      ) }}
+      <div class="section__header">
+        <span class="eyebrow">Transparency</span>
+        <h2 id="scope-heading" class="section__title">Scope &amp; Safety Boundaries</h2>
+        <p class="section__subtitle">
+          Clear boundaries ensure you know exactly what these educational tools check—and what they do not.
+        </p>
+      </div>
+      <div class="grid grid--3">
+        <article class="boundary-card">
+          <h3 class="boundary-card__title">Advisory Indicators Only</h3>
+          <p class="boundary-card__text">
+            Scores reflect weighted contextual rule matches, not calibrated probabilities or proof of safety.
+          </p>
+        </article>
+        <article class="boundary-card">
+          <h3 class="boundary-card__title">No Device or File Scanning</h3>
+          <p class="boundary-card__text">
+            This platform does not scan or classify APK files, monitor live phone calls, or read your WhatsApp chats.
+          </p>
+        </article>
+        <article class="boundary-card">
+          <h3 class="boundary-card__title">Opt-In External Checks</h3>
+          <p class="boundary-card__text">
+            External URL reputation checks only run with your explicit opt-in using privacy-reduced indicators.
+          </p>
+        </article>
+      </div>
     </div>
   </section>
 

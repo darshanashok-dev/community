@@ -40,10 +40,17 @@
 {% endmacro %}
 
 
-{% macro feature_card(title, description, href, link_label, tag=None) %}
-<article class="card">
-  {% if tag %}
-    <span class="card__tag">{{ tag }}</span>
+{% macro feature_card(title, description, href, link_label, tag=None, variant=None, step_num=None) %}
+<article class="card{% if variant %} card--{{ variant }}{% endif %}">
+  {% if tag or step_num %}
+    <div class="card__meta">
+      {% if step_num %}
+        <span class="card__num" aria-hidden="true">{{ step_num }}</span>
+      {% endif %}
+      {% if tag %}
+        <span class="card__tag">{{ tag }}</span>
+      {% endif %}
+    </div>
   {% endif %}
   <h3 class="card__title">{{ title }}</h3>
   <p class="card__text">{{ description }}</p>
@@ -57,7 +64,11 @@
 {% macro emergency_strip() %}
 <section class="emergency-strip" aria-labelledby="emergency-strip-heading">
   <div class="container emergency-strip__inner">
-    <div>
+    <div class="emergency-strip__content">
+      <div class="emergency-strip__badges">
+        <span class="badge badge--calm">Helpline: 1930</span>
+        <span class="badge badge--calm mono-text">cybercrime.gov.in</span>
+      </div>
       <h2 id="emergency-strip-heading" class="emergency-strip__title">Need immediate help after a suspected scam?</h2>
       <p class="emergency-strip__text">
         You are not to blame. In India, call the National Cyber Crime Helpline <strong>1930</strong>

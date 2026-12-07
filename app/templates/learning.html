@@ -13,7 +13,17 @@
 
   <section class="section" aria-labelledby="lessons-heading">
     <div class="container">
-      <div class="section__header">
+      <div class="quick-jump">
+        <span class="quick-jump__text">Navigate this page:</span>
+        <div class="quick-jump__links">
+          <a class="btn btn--quiet btn--sm" href="#lessons-heading">6 Lessons</a>
+          <a class="btn btn--primary btn--sm" href="#quiz">Interactive Quiz ({{ questions | length }} Questions)</a>
+          <a class="btn btn--secondary btn--sm" href="#reporting-resources">Official Reporting</a>
+        </div>
+      </div>
+
+      <div class="section__header section__header--spaced">
+        <span class="eyebrow">Scenario Modules</span>
         <h2 id="lessons-heading" class="section__title">Short Scenario-Based Lessons</h2>
         <p class="section__subtitle">
           All scenarios below are fictional educational examples designed to highlight practical warning signs.
@@ -109,7 +119,18 @@
         </section>
       {% endif %}
 
-      <form class="panel-form" method="post" action="{{ url_for('main.learning') }}#quiz">
+      <form class="panel-form" method="post" action="{{ url_for('main.learning') }}#quiz" id="learning-quiz-form">
+        <div class="progress-toolbar progress-toolbar--inset" aria-live="polite">
+          <div class="progress-toolbar__row">
+            <p class="progress-toolbar__text" id="quiz-progress-text">
+              0 of {{ questions | length }} questions selected.
+            </p>
+            <span class="badge badge--info">Transient In-Memory Scoring</span>
+          </div>
+          <div class="score-meter progress-toolbar__meter" aria-hidden="true">
+            <div class="score-meter__fill score-meter__fill--calm" id="quiz-progress-fill"></div>
+          </div>
+        </div>
         {% for q in questions %}
           <fieldset class="form-fieldset quiz-question">
             <legend class="form-legend">
@@ -150,21 +171,33 @@
         </div>
 
         <div class="card">
-          <ul class="resource-list">
-            <li>
-              <strong>National Cyber Crime Helpline — Dial 1930</strong>
+          <ul class="resource-list resource-list--cards">
+            <li class="resource-item">
+              <div class="resource-item__head">
+                <strong>National Cyber Crime Helpline</strong>
+                <span class="helpline-chip">Dial 1930</span>
+              </div>
               <p>24/7 toll-free national helpline for immediate reporting of online financial fraud so banks can attempt to freeze disputed transactions (CFCFRMS).</p>
             </li>
-            <li>
-              <strong>National Cyber Crime Reporting Portal — <span class="mono-text">cybercrime.gov.in</span></strong>
+            <li class="resource-item">
+              <div class="resource-item__head">
+                <strong>National Cyber Crime Reporting Portal</strong>
+                <span class="helpline-chip mono-text">cybercrime.gov.in</span>
+              </div>
               <p>Official Government of India (I4C / Ministry of Home Affairs) portal for reporting digital-arrest threats, phishing, financial cyber fraud, and tracking complaint acknowledgements.</p>
             </li>
-            <li>
-              <strong>Indian Computer Emergency Response Team — <span class="mono-text">cert-in.org.in</span></strong>
+            <li class="resource-item">
+              <div class="resource-item__head">
+                <strong>Indian Computer Emergency Response Team</strong>
+                <span class="helpline-chip mono-text">cert-in.org.in</span>
+              </div>
               <p>Publishes official cybersecurity advisories on online scams (such as CIAD-2024-0050) and handles technical security incident reporting for organisations.</p>
             </li>
-            <li>
-              <strong>After-Scam Ordered Recovery Workflow</strong>
+            <li class="resource-item">
+              <div class="resource-item__head">
+                <strong>After-Scam Ordered Recovery Workflow</strong>
+                <span class="badge badge--calm">6-Step Guide</span>
+              </div>
               <p><a href="{{ url_for('main.after_scam') }}">Open our 6-step post-scam assistance checklist</a> for calm guidance and evidence preparation.</p>
             </li>
           </ul>

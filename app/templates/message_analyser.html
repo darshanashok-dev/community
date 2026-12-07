@@ -24,14 +24,17 @@
         {% endif %}
 
         {% if result %}
-          <section class="result-panel" id="analysis-result" aria-labelledby="result-heading" aria-live="polite">
+          <section class="result-panel result-panel--{{ result.category.badge_kind }}" id="analysis-result" aria-labelledby="result-heading" aria-live="polite">
             <div class="result-panel__header">
-              <div>
-                <span class="eyebrow">Advisory Analysis Result ({{ result.channel | upper }})</span>
-                <h2 id="result-heading" class="result-panel__title">
-                  Score: {{ result.score }} / 100 —
-                  <span class="badge badge--{{ result.category.badge_kind }}">{{ result.category.label }}</span>
-                </h2>
+              <div class="result-panel__top">
+                <div>
+                  <span class="eyebrow">Advisory Analysis Result ({{ result.channel | upper }})</span>
+                  <h2 id="result-heading" class="result-panel__title">
+                    Score: {{ result.score }} / 100 —
+                    <span class="badge badge--{{ result.category.badge_kind }}">{{ result.category.label }}</span>
+                  </h2>
+                </div>
+                <a class="btn btn--quiet btn--sm" href="#message-analyser-form">Check Another Message</a>
               </div>
               <div class="score-meter" aria-hidden="true">
                 <div class="score-meter__fill score-meter__fill--{{ result.category.badge_kind }}" data-score="{{ result.score }}"></div>
@@ -69,7 +72,7 @@
               {% if result.matched_indicators or result.matched_combinations or result.benign_contexts %}
                 <ul class="indicator-list">
                   {% for item in result.matched_indicators %}
-                    <li class="indicator-item">
+                    <li class="indicator-item indicator-item--caution">
                       <div class="indicator-item__head">
                         <div>
                           <span class="card__tag">{{ item.category_tag }}</span>
@@ -140,6 +143,10 @@
         {% endif %}
 
         <form class="panel-form" method="post" action="{{ url_for('analyzer.message_analyser') }}" id="message-analyser-form" novalidate>
+          <div class="panel-form__header">
+            <h2 class="panel-form__title">Inspect a Message</h2>
+            <p class="panel-form__subtitle">Choose the channel and paste text below to check for phishing or digital-arrest indicators.</p>
+          </div>
           <div class="form-group">
             <label class="form-label" for="message-channel">Message Channel</label>
             <select class="form-control" id="message-channel" name="channel">

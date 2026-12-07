@@ -19,10 +19,17 @@
         message="Requesting a sensitive permission does not by itself prove an application is malicious. This platform does not upload, execute, scan, or classify APK files."
       ) }}
 
+      <div class="quick-jump">
+        <span class="quick-jump__text">Evaluating an app prompt right now?</span>
+        <a class="btn btn--secondary btn--sm" href="#permission-context-helper">Open Interactive Context Helper</a>
+      </div>
+
       <div class="grid grid--2 section__header--spaced">
         {% for perm in permissions %}
           <article class="card perm-card" id="perm-{{ perm.id }}">
-            <span class="card__tag">Special Android Access</span>
+            <div class="card__meta">
+              <span class="card__tag">Special Android Access</span>
+            </div>
             <h2 class="card__title">{{ perm.name }}</h2>
 
             <div class="perm-card__block">
@@ -30,22 +37,24 @@
               <p class="card__text">{{ perm.what_it_does }}</p>
             </div>
 
-            <div class="perm-card__block">
-              <h3 class="perm-card__sub">Legitimate uses</h3>
-              <ul class="plain-list">
-                {% for item in perm.legitimate_uses %}
-                  <li>{{ item }}</li>
-                {% endfor %}
-              </ul>
-            </div>
+            <div class="perm-card__columns">
+              <div class="perm-card__well perm-card__well--calm">
+                <h3 class="perm-card__sub">Legitimate uses</h3>
+                <ul class="plain-list">
+                  {% for item in perm.legitimate_uses %}
+                    <li>{{ item }}</li>
+                  {% endfor %}
+                </ul>
+              </div>
 
-            <div class="perm-card__block">
-              <h3 class="perm-card__sub">Possible abuse</h3>
-              <ul class="plain-list">
-                {% for item in perm.potential_abuse %}
-                  <li>{{ item }}</li>
-                {% endfor %}
-              </ul>
+              <div class="perm-card__well perm-card__well--caution">
+                <h3 class="perm-card__sub">Possible abuse</h3>
+                <ul class="plain-list">
+                  {% for item in perm.potential_abuse %}
+                    <li>{{ item }}</li>
+                  {% endfor %}
+                </ul>
+              </div>
             </div>
 
             <div class="perm-card__block">

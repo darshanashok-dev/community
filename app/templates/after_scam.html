@@ -21,10 +21,15 @@
         ) }}
 
         <div class="progress-toolbar" aria-live="polite">
-          <p class="progress-toolbar__text" id="recovery-progress-text">
-            0 of 6 recovery steps marked complete (for your reference only).
-          </p>
-          <button type="button" class="btn btn--quiet btn--sm" id="reset-recovery-checks">Reset Marks</button>
+          <div class="progress-toolbar__row">
+            <p class="progress-toolbar__text" id="recovery-progress-text">
+              0 of 6 recovery steps marked complete (for your reference only).
+            </p>
+            <button type="button" class="btn btn--quiet btn--sm" id="reset-recovery-checks">Reset Marks</button>
+          </div>
+          <div class="score-meter progress-toolbar__meter" aria-hidden="true">
+            <div class="score-meter__fill score-meter__fill--calm" id="recovery-progress-fill"></div>
+          </div>
         </div>
 
         <ol class="step-list">

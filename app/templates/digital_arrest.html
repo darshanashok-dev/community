@@ -19,7 +19,13 @@
         message="No genuine police officer, CBI official, Customs/Narcotics officer, RBI official, or court will isolate you on a video call, threaten immediate arrest unless you pay, or ask you to transfer savings to a 'safe' or 'verification' account."
       ) }}
 
+      <div class="quick-jump">
+        <span class="quick-jump__text">Currently on a suspicious call or video chat?</span>
+        <a class="btn btn--primary btn--sm" href="#call-checklist">Jump to Interactive Call Checklist</a>
+      </div>
+
       <div class="section__header section__header--spaced">
+        <span class="eyebrow">Warning Patterns</span>
         <h2 class="section__title">How Digital-Arrest Scams Work</h2>
         <p class="section__subtitle">
           Based on Indian Cyber Crime Coordination Centre (I4C) Advisory TAU/ADV/003 and CERT-In guidance, scammers combine authority impersonation with psychological manipulation:
@@ -27,37 +33,43 @@
       </div>
 
       <div class="grid grid--3">
-        <article class="card">
+        <article class="card tactic-card">
+          <span class="card__num" aria-hidden="true">01</span>
           <h3 class="card__title">1. Government &amp; Regulator Impersonation</h3>
           <p class="card__text">
             Calls often begin with an automated or live claim from TRAI, Telecom Dept, Customs, Courier, or RBI alleging your SIM card, Aadhaar, or parcel is flagged for illegal activity.
           </p>
         </article>
-        <article class="card">
+        <article class="card tactic-card">
+          <span class="card__num" aria-hidden="true">02</span>
           <h3 class="card__title">2. Police, CBI &amp; Court Impersonation</h3>
           <p class="card__text">
             You are "transferred" to fake Cyber Crime, Police, CBI, or Enforcement Directorate officers who display forged badges, FIRs, or arrest warrants with official-looking emblems.
           </p>
         </article>
-        <article class="card">
+        <article class="card tactic-card">
+          <span class="card__num" aria-hidden="true">03</span>
           <h3 class="card__title">3. Fear &amp; Artificial Urgency</h3>
           <p class="card__text">
             Scammers cite serious offences such as money laundering or narcotics trafficking and insist you must settle or "verify" immediately before police arrive at your door.
           </p>
         </article>
-        <article class="card">
+        <article class="card tactic-card">
+          <span class="card__num" aria-hidden="true">04</span>
           <h3 class="card__title">4. Video-Call Pressure &amp; Surveillance</h3>
           <p class="card__text">
             Victims are told to stay continuously on Skype or WhatsApp video—sometimes facing a staged police-station backdrop—and forbidden from disconnecting the call.
           </p>
         </article>
-        <article class="card">
+        <article class="card tactic-card">
+          <span class="card__num" aria-hidden="true">05</span>
           <h3 class="card__title">5. Secrecy &amp; Isolation Instructions</h3>
           <p class="card__text">
             They instruct you to lock your room and not tell family, friends, or bank staff under the pretext of a "confidential national-security inquiry" so nobody can warn you.
           </p>
         </article>
-        <article class="card">
+        <article class="card tactic-card">
+          <span class="card__num" aria-hidden="true">06</span>
           <h3 class="card__title">6. 'Safe-Account' Payment Scams</h3>
           <p class="card__text">
             Finally, they demand you transfer funds to an "RBI verification", "escrow", or "government safe" account, falsely promising a refund once your account is cleared.
@@ -66,28 +78,29 @@
       </div>
 
       <div class="section__header section__header--spaced">
+        <span class="eyebrow">Psychological Pattern</span>
         <h2 class="section__title">The Three-Stage Psychological Manipulation Cycle</h2>
         <p class="section__subtitle">
           Research on digital-arrest coercion highlights three connected stages used to overwhelm rational verification:
         </p>
       </div>
 
-      <div class="grid grid--3">
-        <article class="card">
+      <div class="grid grid--3 stage-grid">
+        <article class="card stage-card">
           <span class="card__tag">Stage 1: Initiation</span>
           <h3 class="card__title">Authority Trigger</h3>
           <p class="card__text">
             An unexpected call uses official titles, case numbers, or your name/phone details to trigger shock and deference to authority.
           </p>
         </article>
-        <article class="card">
+        <article class="card stage-card">
           <span class="card__tag">Stage 2: Manipulation</span>
           <h3 class="card__title">Fear, Urgency &amp; Isolation</h3>
           <p class="card__text">
             Continuous video surveillance, threats of arrest, and strict secrecy prevent you from pausing to speak with family or real authorities.
           </p>
         </article>
-        <article class="card">
+        <article class="card stage-card">
           <span class="card__tag">Stage 3: Compliance</span>
           <h3 class="card__title">Financial Extraction</h3>
           <p class="card__text">
@@ -127,7 +140,7 @@
                 <h4 class="result-block__title">Why These Warning Signs Matter</h4>
                 <ul class="indicator-list">
                   {% for item in checklist_result.selected_items %}
-                    <li class="indicator-item">
+                    <li class="indicator-item {{ 'indicator-item--combo' if item.severity == 'critical' else 'indicator-item--caution' }}">
                       <div class="indicator-item__head">
                         <strong class="indicator-item__title">{{ item.tactic }}</strong>
                         <span class="badge badge--{{ 'urgent' if item.severity == 'critical' else 'caution' }}">
